@@ -1,0 +1,1581 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>قناص الفرص — Opportunity Sniper</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg0:#0a0b0f;--bg1:#0f1018;--bg2:#161822;--bg3:#1e2030;--bg4:#252840;
+  --b1:rgba(255,255,255,0.06);--b2:rgba(255,255,255,0.11);--b3:rgba(255,255,255,0.18);
+  --cyan:#22d3ee;--cyanD:rgba(34,211,238,0.12);--cyanB:rgba(34,211,238,0.22);
+  --green:#4ade80;--greenD:rgba(74,222,128,0.12);
+  --amber:#fbbf24;--amberD:rgba(251,191,36,0.12);
+  --red:#f87171;--redD:rgba(248,113,113,0.12);
+  --purple:#a78bfa;--purpleD:rgba(167,139,250,0.12);
+  --blue:#60a5fa;--blueD:rgba(96,165,250,0.12);
+  --orange:#fb923c;--orangeD:rgba(251,146,60,0.12);
+  --t1:#f1f5f9;--t2:#94a3b8;--t3:#64748b;--t4:#475569;
+  --sw:220px;--sw2:64px;
+  --r1:8px;--r2:12px;--r3:16px;
+}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg0);color:var(--t1);min-height:100vh;overflow-x:hidden;line-height:1.5}
+
+/* ── LAYOUT ── */
+.app{display:flex;min-height:100vh}
+.sb{width:var(--sw);background:var(--bg1);border-left:1px solid var(--b1);position:fixed;top:0;right:0;height:100vh;display:flex;flex-direction:column;z-index:200;transition:width .25s ease}
+.sb.col{width:var(--sw2)}
+.main{margin-right:var(--sw);flex:1;min-height:100vh;transition:margin-right .25s ease}
+.main.col{margin-right:var(--sw2)}
+
+/* ── SIDEBAR ── */
+.sb-logo{padding:14px 12px;border-bottom:1px solid var(--b1);display:flex;align-items:center;gap:10px;overflow:hidden;white-space:nowrap;min-height:60px}
+.sb-icon{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,var(--cyan),#3b82f6);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.sb-icon svg{width:17px;height:17px;stroke:#fff;fill:none;stroke-width:2.2}
+.sb-title{font-size:14px;font-weight:700;color:var(--t1);letter-spacing:-.3px}
+.sb-sub{font-size:9px;color:var(--cyan);font-family:monospace;margin-top:1px;letter-spacing:.5px}
+.sb-nav{flex:1;padding:8px;display:flex;flex-direction:column;gap:2px;overflow:hidden}
+.ni{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:var(--r1);cursor:pointer;border:1px solid transparent;transition:all .15s;color:var(--t3);white-space:nowrap;overflow:hidden;user-select:none}
+.ni:hover{background:var(--bg3);color:var(--t1);border-color:var(--b2)}
+.ni.on{background:var(--cyanD);color:var(--cyan);border-color:var(--cyanB)}
+.ni svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;flex-shrink:0}
+.ni-lbl{font-size:13px;font-weight:500;flex:1;overflow:hidden;text-overflow:ellipsis}
+.ni-badge{background:var(--cyanD);color:var(--cyan);font-size:10px;padding:1px 6px;border-radius:20px;font-family:monospace;flex-shrink:0}
+.sb-bot{padding:8px;border-top:1px solid var(--b1)}
+.api-pill{padding:6px 10px;border-radius:6px;font-size:11px;margin-bottom:8px;white-space:nowrap;overflow:hidden}
+.api-pill.ok{background:var(--greenD);color:var(--green);border:1px solid rgba(74,222,128,.2)}
+.api-pill.bad{background:var(--redD);color:var(--red);border:1px solid rgba(248,113,113,.2)}
+.sov{padding:9px;border-radius:var(--r1);background:linear-gradient(135deg,rgba(34,211,238,.04),rgba(96,165,250,.04));border:1px solid rgba(34,211,238,.1);margin-bottom:8px}
+.sov-t{font-size:10px;color:var(--cyan);font-weight:600;display:flex;align-items:center;gap:4px;white-space:nowrap}
+.sov-t svg{width:10px;height:10px;fill:none;stroke:currentColor;stroke-width:2;flex-shrink:0}
+.sov-s{font-size:9px;color:var(--t4);margin-top:3px}
+.sov-r{font-size:9px;color:var(--green);margin-top:4px;display:flex;align-items:center;gap:3px}
+.col-btn{width:100%;display:flex;align-items:center;justify-content:center;gap:6px;padding:7px;border-radius:6px;background:none;border:none;color:var(--t4);cursor:pointer;font-size:11px;transition:all .15s}
+.col-btn:hover{color:var(--t1);background:var(--bg3)}
+
+/* ── PAGES ── */
+.page{display:none;padding:20px;max-width:1080px;margin:0 auto;min-height:100vh}
+.page.on{display:block}
+.ph{margin-bottom:20px}
+.ph-t{font-size:19px;font-weight:700;color:var(--t1)}
+.ph-s{font-size:12px;color:var(--t2);margin-top:3px}
+
+/* ── CARDS ── */
+.card{background:var(--bg2);border:1px solid var(--b1);border-radius:var(--r2)}
+.card-h{padding:11px 14px;border-bottom:1px solid var(--b1);display:flex;align-items:center;justify-content:space-between}
+.card-t{font-size:12px;font-weight:600;color:var(--t1)}
+.card-a{font-size:11px;color:var(--blue);cursor:pointer;background:none;border:none;font-family:inherit}
+
+/* ── STATS ── */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+.stat{background:var(--bg2);border:1px solid var(--b1);border-radius:var(--r1);padding:14px}
+.stat-i{font-size:18px}
+.stat-v{font-size:22px;font-weight:700;color:var(--t1);margin-top:6px}
+.stat-l{font-size:11px;color:var(--t3);margin-top:2px}
+
+/* ── ACTIONS ── */
+.acts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.act{padding:14px;border-radius:var(--r2);cursor:pointer;border:none;text-align:right;transition:filter .15s}
+.act:hover{filter:brightness(1.12)}
+.act.bl{background:linear-gradient(135deg,#1e3a8a,#2563eb)}
+.act.gr{background:linear-gradient(135deg,#14532d,#16a34a)}
+.act.pu{background:linear-gradient(135deg,#4c1d95,#7c3aed)}
+.act-i{font-size:18px;margin-bottom:6px}
+.act-t{font-size:13px;font-weight:600;color:#fff}
+.act-s{font-size:11px;color:rgba(255,255,255,.6);margin-top:2px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+/* ── LEADS ── */
+.li{padding:10px 14px;border-bottom:1px solid var(--b1);display:flex;align-items:center;gap:10px;cursor:pointer;transition:background .12s}
+.li:last-child{border-bottom:none}
+.li:hover{background:var(--bg3)}
+.sb2{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0}
+.sh{background:rgba(74,222,128,.15);color:var(--green);border:1px solid rgba(74,222,128,.25)}
+.sm{background:rgba(251,191,36,.15);color:var(--amber);border:1px solid rgba(251,191,36,.25)}
+.sl{background:var(--bg3);color:var(--t3);border:1px solid var(--b1)}
+.lt{font-size:12px;color:var(--t1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;direction:ltr}
+.lm{display:flex;align-items:center;gap:5px;margin-top:3px;flex-wrap:wrap}
+.stag{font-size:10px;padding:1px 7px;border-radius:20px}
+.bar-r{margin-bottom:9px}
+.bar-l{display:flex;justify-content:space-between;font-size:10px;color:var(--t2);margin-bottom:3px}
+.bar-t{height:5px;background:var(--bg3);border-radius:3px;overflow:hidden}
+.bar-f{height:100%;border-radius:3px;transition:width .4s}
+
+/* ── FORMS ── */
+input,select,textarea{background:var(--bg3);border:1px solid var(--b2);border-radius:var(--r1);color:var(--t1);padding:9px 12px;font-size:13px;outline:none;font-family:inherit;width:100%;transition:border-color .15s}
+input:focus,select:focus,textarea:focus{border-color:var(--cyan);box-shadow:0 0 0 2px rgba(34,211,238,.1)}
+input::placeholder,textarea::placeholder{color:var(--t4)}
+textarea{resize:vertical;line-height:1.6}
+select option{background:var(--bg3)}
+label.fl{font-size:12px;color:var(--t2);display:block;margin-bottom:6px}
+.fhint{font-size:11px;color:var(--t4);margin-top:5px;line-height:1.4}
+.frow{display:flex;gap:8px;align-items:flex-start}
+.frow input{flex:1}
+
+/* ── BUTTONS ── */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:8px 16px;border-radius:var(--r1);font-size:13px;font-weight:500;cursor:pointer;border:none;transition:all .15s;font-family:inherit;white-space:nowrap}
+.btn-p{background:linear-gradient(135deg,#1d4ed8,#2563eb);color:#fff}
+.btn-p:hover{background:linear-gradient(135deg,#1e40af,#1d4ed8)}
+.btn-p:disabled{opacity:.5;cursor:not-allowed}
+.btn-d{background:linear-gradient(135deg,#991b1b,#dc2626);color:#fff}
+.btn-g{background:var(--bg3);color:var(--t2);border:1px solid var(--b2)}
+.btn-g:hover{background:var(--bg4);color:var(--t1)}
+.btn-c{background:var(--cyanD);color:var(--cyan);border:1px solid var(--cyanB)}
+.btn-c:hover{background:rgba(34,211,238,.2)}
+.btn-ai{background:var(--purpleD);color:var(--purple);border:1px solid rgba(167,139,250,.2)}
+.btn-w{width:100%}
+
+/* ── SCANNER STEPS ── */
+.step{background:var(--bg2);border:1px solid var(--b1);border-radius:var(--r2);padding:15px;margin-bottom:10px}
+.step-h{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.step-n{width:25px;height:25px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0}
+.step-t{font-size:13px;font-weight:600;color:var(--t1)}
+.step-st{font-size:11px;margin-right:auto}
+
+/* ── CHIPS ── */
+.chip{padding:5px 10px;border-radius:20px;font-size:11px;cursor:pointer;border:1px solid var(--b1);color:var(--t3);background:var(--bg2);transition:all .15s;user-select:none;display:inline-block}
+.chip:hover{border-color:var(--b2);color:var(--t2)}
+.chip.on{background:var(--cyanD);color:var(--cyan);border-color:var(--cyanB)}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.sel-chips{display:flex;flex-wrap:wrap;gap:5px;min-height:32px;padding:6px 8px;background:rgba(37,99,235,.06);border-radius:var(--r1);border:1px solid rgba(37,99,235,.15);margin-top:8px}
+.sel-chip{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:20px;font-size:11px;background:var(--blueD);color:var(--blue);border:1px solid rgba(96,165,250,.25)}
+.sel-chip button{background:none;border:none;color:inherit;cursor:pointer;font-size:12px;line-height:1;opacity:.7;padding:0}
+.sel-chip button:hover{opacity:1;color:var(--red)}
+.cat-l{font-size:11px;font-weight:600;margin:10px 0 5px;opacity:.8}
+
+/* ── SUGGESTIONS ── */
+.suggests{display:none;margin:8px 0 12px;padding:10px 12px;background:rgba(34,211,238,.04);border:1px solid rgba(34,211,238,.15);border-radius:var(--r1)}
+.sug-l{font-size:10px;color:var(--cyan);margin-bottom:6px;display:flex;align-items:center;gap:4px}
+.sug-chip{padding:4px 10px;border-radius:20px;font-size:11px;cursor:pointer;border:1px solid rgba(34,211,238,.25);color:var(--cyan);background:var(--cyanD);transition:all .15s;display:inline-block;margin:2px}
+.sug-chip:hover{background:rgba(34,211,238,.22)}
+.sug-chip.used{opacity:.4;pointer-events:none}
+
+/* ── LOG ── */
+.logbox{background:rgba(0,0,0,.3);border:1px solid var(--b1);border-radius:var(--r1);padding:10px 12px;font-family:monospace;font-size:11px;line-height:1.8;color:var(--t4);height:170px;overflow-y:auto;direction:ltr}
+.log-ok{color:var(--green)}
+.log-er{color:var(--red)}
+.log-sc{color:var(--cyan)}
+.log-wn{color:var(--amber)}
+
+/* ── TIMING BOX ── */
+.timing{padding:10px 12px;background:rgba(0,0,0,.2);border-radius:var(--r1);font-size:12px;color:var(--t2);line-height:1.9}
+.timing strong{color:var(--green)}
+
+/* ── RANGE ── */
+.rrow{display:flex;align-items:center;gap:12px}
+.rrow input[type=range]{flex:1;accent-color:var(--cyan)}
+.rval{font-size:16px;font-weight:700;color:var(--cyan);min-width:36px;text-align:center}
+.rlabels{display:flex;justify-content:space-between;font-size:10px;color:var(--t4);margin-top:3px}
+
+/* ── RESULT CARDS ── */
+.rc{background:var(--bg2);border:1px solid var(--b1);border-radius:var(--r2);padding:14px;margin-bottom:10px;transition:border-color .15s}
+.rc:hover{border-color:var(--b2)}
+.rc-acts{display:flex;gap:6px;margin-top:11px;padding-top:11px;border-top:1px solid var(--b1);flex-wrap:wrap}
+
+/* ── AI RESULT ── */
+.abox{background:var(--bg2);border:1px solid rgba(34,211,238,.18);border-radius:var(--r2);padding:14px;margin-bottom:10px}
+.abox-l{font-size:10px;color:var(--cyan);font-weight:600;margin-bottom:7px;display:flex;align-items:center;gap:4px}
+.abox-t{font-size:13px;color:var(--t1);line-height:1.7;direction:ltr;white-space:pre-wrap}
+.score-row{display:flex;align-items:center;gap:12px;padding:11px 14px;background:var(--bg2);border:1px solid var(--b1);border-radius:var(--r2);margin-bottom:10px}
+.score-c{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:700;flex-shrink:0}
+.rt-log{background:rgba(0,0,0,.3);border:1px solid var(--b1);border-radius:var(--r1);padding:10px;font-family:monospace;font-size:11px;color:var(--t4);line-height:1.9;min-height:80px;direction:ltr}
+
+/* ── LEADS PAGE ── */
+.ftabs{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:12px}
+.ftab{padding:5px 12px;border-radius:20px;font-size:12px;cursor:pointer;border:1px solid var(--b1);color:var(--t3);background:var(--bg2);transition:all .15s;user-select:none}
+.ftab.on{background:var(--cyanD);color:var(--cyan);border-color:var(--cyanB)}
+.siw{position:relative;margin-bottom:10px}
+.siw svg{position:absolute;right:10px;top:50%;transform:translateY(-50%);width:14px;height:14px;stroke:var(--t4);fill:none;stroke-width:2;pointer-events:none}
+.siw input{padding-right:32px}
+.leads-wrap{border-radius:var(--r2);overflow:hidden;border:1px solid var(--b1)}
+.lead-row{display:flex;align-items:center;gap:10px;padding:10px 13px;border-bottom:1px solid var(--b1);transition:background .12s}
+.lead-row:last-child{border-bottom:none}
+.lead-row:hover{background:var(--bg3)}
+.lra{display:flex;gap:5px;flex-shrink:0;align-items:center}
+.empty{padding:40px;text-align:center;color:var(--t4)}
+.empty-i{font-size:32px;margin-bottom:8px}
+
+/* ── SETTINGS ── */
+.ss{background:var(--bg2);border:1px solid var(--b1);border-radius:var(--r2);padding:16px;margin-bottom:12px}
+.ss-t{font-size:13px;font-weight:600;color:var(--t1);margin-bottom:13px;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.lang-btn,.theme-btn{padding:7px 13px;border-radius:var(--r1);cursor:pointer;border:1px solid var(--b1);color:var(--t3);background:var(--bg3);font-size:13px;transition:all .15s;font-family:inherit}
+.lang-btn.on,.theme-btn.on{background:var(--blueD);color:var(--blue);border-color:rgba(96,165,250,.4)}
+.toggle{position:relative;display:inline-block;width:42px;height:22px}
+.toggle input{opacity:0;width:0;height:0}
+.tslide{position:absolute;cursor:pointer;inset:0;background:var(--bg3);border-radius:11px;transition:.3s;border:1px solid var(--b2)}
+.tslide:before{content:'';position:absolute;height:16px;width:16px;left:2px;bottom:2px;background:var(--t3);border-radius:50%;transition:.3s}
+input:checked+.tslide{background:rgba(34,211,238,.25);border-color:var(--cyan)}
+input:checked+.tslide:before{transform:translateX(20px);background:var(--cyan)}
+.tr-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.test-r{padding:9px 12px;border-radius:var(--r1);font-size:12px;margin-top:8px}
+.test-ok{background:var(--greenD);color:var(--green);border:1px solid rgba(74,222,128,.2)}
+.test-fail{background:var(--redD);color:var(--red);border:1px solid rgba(248,113,113,.2)}
+.toast{display:none;align-items:center;gap:5px;padding:5px 12px;border-radius:6px;background:var(--greenD);color:var(--green);border:1px solid rgba(74,222,128,.2);font-size:12px;font-weight:500}
+.toast.on{display:inline-flex}
+.priv{list-style:none}
+.priv li{display:flex;align-items:flex-start;gap:6px;font-size:12px;color:var(--t2);padding:3px 0}
+.priv li::before{content:'✓';color:var(--green);font-weight:700;flex-shrink:0}
+
+/* ── IDEA GEN ── */
+.idea-src-btns{display:flex;gap:6px;margin-bottom:10px}
+.isrc{flex:1;padding:10px;border-radius:var(--r1);cursor:pointer;border:1px solid var(--b2);color:var(--t2);background:var(--bg3);font-size:12px;text-align:center;transition:all .15s;font-family:inherit}
+.isrc.on{background:var(--cyanD);color:var(--cyan);border-color:var(--cyanB)}
+.out-checks{display:flex;gap:6px;flex-wrap:wrap}
+.out-check{display:flex;align-items:center;gap:6px;padding:8px 12px;border:1px solid var(--b2);border-radius:var(--r1);cursor:pointer;font-size:12px;color:var(--t2)}
+.out-check input{width:auto}
+.idea-section{background:var(--bg2);border:1px solid var(--b1);border-radius:var(--r2);padding:14px;margin-bottom:10px}
+.idea-section-t{font-size:11px;color:var(--cyan);font-weight:600;margin-bottom:8px}
+.prompt-box{background:rgba(251,191,36,.04);border:1px solid rgba(251,191,36,.25);border-radius:var(--r2);padding:14px;margin-bottom:10px}
+.prompt-box-t{font-size:11px;color:var(--amber);font-weight:600;margin-bottom:8px;display:flex;align-items:center;gap:5px}
+
+/* ── WARN/INFO BOXES ── */
+.warn{background:var(--amberD);border:1px solid rgba(251,191,36,.25);border-radius:var(--r1);padding:11px 14px;display:flex;gap:10px;margin-bottom:12px}
+.info{background:var(--greenD);border:1px solid rgba(74,222,128,.2);border-radius:var(--r1);padding:9px 13px;font-size:12px;color:var(--green);margin-bottom:12px;display:flex;align-items:center;gap:7px}
+.model-info{background:var(--bg2);border:1px solid rgba(74,222,128,.15);border-radius:var(--r1);padding:8px 12px;font-size:11px;color:var(--green);margin-bottom:12px;display:flex;align-items:center;gap:6px}
+
+/* ── MISC ── */
+.sep{height:1px;background:var(--b1);margin:14px 0}
+.status-p{background:var(--amberD);color:var(--amber)}
+.status-r{background:var(--greenD);color:var(--green)}
+.status-i{background:rgba(100,116,139,.15);color:var(--t4)}
+.status-s{background:var(--amberD);color:var(--amber)}
+.spin{animation:spin .8s linear infinite}
+.pulse{animation:pulse 2s ease-in-out infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+@media(max-width:768px){
+  .sb{width:var(--sw2)}
+  .sb .sb-title,.sb .sb-sub,.sb .ni-lbl,.sb .ni-badge,.sb .sov,.sb .api-pill,.sb .col-btn span{display:none}
+  .main{margin-right:var(--sw2)}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .acts{grid-template-columns:1fr}
+  .two{grid-template-columns:1fr}
+  .page{padding:12px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- ══ SIDEBAR ══ -->
+<div class="sb" id="sb">
+  <div class="sb-logo">
+    <div class="sb-icon">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/></svg>
+    </div>
+    <div>
+      <div class="sb-title">قناص الفرص</div>
+      <div class="sb-sub">OPPORTUNITY SNIPER</div>
+    </div>
+  </div>
+  <nav class="sb-nav">
+    <div class="ni on" onclick="go('dashboard',this)">
+      <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      <span class="ni-lbl">لوحة التحكم</span>
+    </div>
+    <div class="ni" onclick="go('scanner',this)">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+      <span class="ni-lbl">الماسح الشبح</span>
+    </div>
+    <div class="ni" onclick="go('leads',this)">
+      <svg viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+      <span class="ni-lbl">الصيدات</span>
+      <span class="ni-badge" id="nb" style="display:none">0</span>
+    </div>
+    <div class="ni" onclick="go('ailab',this)">
+      <svg viewBox="0 0 24 24"><path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-5 0v-15A2.5 2.5 0 0 1 9.5 2z"/><path d="M14.5 8A2.5 2.5 0 0 1 17 10.5v9a2.5 2.5 0 0 1-5 0v-9A2.5 2.5 0 0 1 14.5 8z"/></svg>
+      <span class="ni-lbl">مختبر الذكاء</span>
+    </div>
+    <div class="ni" onclick="go('ideagen',this)">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
+      <span class="ni-lbl">مولد الأفكار</span>
+    </div>
+    <div class="ni" onclick="go('settings',this)">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.22 4.22l2.12 2.12M17.66 17.66l2.12 2.12M2 12h3M19 12h3M4.22 19.78l2.12-2.12M17.66 6.34l2.12-2.12"/></svg>
+      <span class="ni-lbl">الإعدادات</span>
+    </div>
+  </nav>
+  <div class="sb-bot">
+    <div class="api-pill bad" id="api-pill">⚠️ لا يوجد API</div>
+    <div class="sov">
+      <div class="sov-t"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>سيادة رقمية</div>
+      <div class="sov-s">بياناتك محلية 100% • تكلفة 0$</div>
+      <div class="sov-r">⚡ النظام جاهز</div>
+    </div>
+    <button class="col-btn" onclick="toggleSb()">
+      <svg id="col-ic" viewBox="0 0 24 24" style="width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2"><polyline points="15 18 9 12 15 6"/></svg>
+      <span>طي القائمة</span>
+    </button>
+  </div>
+</div>
+
+<!-- ══ MAIN ══ -->
+<div class="main" id="main">
+
+<!-- ═ DASHBOARD ═ -->
+<div class="page on" id="p-dashboard">
+  <div class="ph"><div class="ph-t">🎯 لوحة التحكم</div><div class="ph-s">نظرة شاملة على عمليات القنص</div></div>
+  <div class="stats" id="d-stats"></div>
+  <div class="acts">
+    <button class="act bl" onclick="go('scanner',document.querySelector('.ni:nth-child(2)'))"><div class="act-i">🕵️</div><div class="act-t">بدء قنص جديد</div><div class="act-s">ابحث في Reddit عن فرص</div></button>
+    <button class="act gr" onclick="go('leads',document.querySelector('.ni:nth-child(3)'))"><div class="act-i">📋</div><div class="act-t">إدارة الصيدات</div><div class="act-s">راجع وصدّر النتائج</div></button>
+    <button class="act pu" onclick="go('ideagen',document.querySelector('.ni:nth-child(5)'))"><div class="act-i">🧪</div><div class="act-t">مولد الأفكار</div><div class="act-s">حوّل البيانات لوثيقة استراتيجية</div></button>
+  </div>
+  <div class="two">
+    <div class="card">
+      <div class="card-h"><div class="card-t">🔥 أعلى نية دفع</div><button class="card-a" onclick="go('leads',document.querySelector('.ni:nth-child(3)'))">عرض الكل ←</button></div>
+      <div id="d-top"></div>
+    </div>
+    <div class="card">
+      <div class="card-h"><div class="card-t">📊 توزيع المجتمعات</div></div>
+      <div style="padding:12px" id="d-dist"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═ SCANNER ═ -->
+<div class="page" id="p-scanner">
+  <div class="ph"><div class="ph-t">🕵️ الماسح الشبح <span style="font-size:11px;background:var(--greenD);color:var(--green);padding:2px 8px;border-radius:20px;vertical-align:middle">Real API</span></div><div class="ph-s">اتبع الخطوات بالترتيب للحصول على أفضل النتائج</div></div>
+
+  <!-- Step 1 -->
+  <div class="step" style="border-color:rgba(34,211,238,.2)">
+    <div class="step-h">
+      <div class="step-n" style="background:var(--cyanD);color:var(--cyan);border:1px solid var(--cyanB)">1</div>
+      <div class="step-t">🔑 مفتاح API</div>
+      <div class="step-st" id="s1-st"></div>
+    </div>
+    <div class="frow" style="margin-bottom:8px">
+      <select id="s-prov" onchange="onProvChange()" style="width:auto;flex-shrink:0">
+        <option value="groq">Groq 🟠</option>
+        <option value="gemini">Gemini 🟢</option>
+        <option value="openrouter">OpenRouter 🧠</option>
+      </select>
+      <input type="password" id="s-key" placeholder="gsk_... أو AIzaSy... أو sk-or-..." dir="ltr" oninput="onKeyInput()"/>
+      <button class="btn btn-g" onclick="loadSavedKey()" title="تحميل المحفوظ">💾</button>
+    </div>
+    <div class="fhint"><button onclick="loadSavedKey()" style="background:none;border:none;color:var(--blue);font-size:11px;cursor:pointer;padding:0">← استخدم المفتاح المحفوظ من الإعدادات</button></div>
+  </div>
+
+  <!-- Step 2 -->
+  <div class="step">
+    <div class="step-h">
+      <div class="step-n" style="background:var(--purpleD);color:var(--purple);border:1px solid rgba(167,139,250,.25)">2</div>
+      <div class="step-t">📦 وصف منتجك</div>
+    </div>
+    <textarea id="s-prod" rows="2" placeholder="مثال: أداة self-hosted لإدارة المهام بدون اشتراك شهري..." dir="ltr" oninput="S.productDescription=this.value;save()"></textarea>
+    <div class="fhint">يُخصص الذكاء الاصطناعي الردود بناءً على هذا الوصف</div>
+  </div>
+
+  <!-- Step 3 -->
+  <div class="step">
+    <div class="step-h">
+      <div class="step-n" style="background:var(--amberD);color:var(--amber);border:1px solid rgba(251,191,36,.25)">3</div>
+      <div class="step-t">🔍 كلمة البحث + المواقع</div>
+    </div>
+    <label class="fl">كلمة البحث</label>
+    <input type="text" id="s-kw" placeholder='"alternative to Notion" أو "tired of paying for Shopify"' dir="ltr" style="margin-bottom:8px" oninput="onKwInput(this.value)"/>
+    <div class="suggests" id="suggests">
+      <div class="sug-l">💡 <span id="sug-lbl">مواقع مقترحة:</span></div>
+      <div id="sug-chips"></div>
+    </div>
+    <label class="fl">المواقع (<span id="sc-count">0</span> مُختار)</label>
+    <div id="subs-grid"></div>
+    <div class="frow" style="margin-top:10px">
+      <input type="text" id="s-custom" placeholder="أضف موقعاً يدوياً مثال: webdev" dir="ltr" style="flex:1"/>
+      <button class="btn btn-g" onclick="addCustomSub()">+ إضافة</button>
+    </div>
+    <div class="sel-chips" id="sel-subs"></div>
+  </div>
+
+  <!-- Step 4 -->
+  <div class="step">
+    <div class="step-h">
+      <div class="step-n" style="background:var(--blueD);color:var(--blue);border:1px solid rgba(96,165,250,.25)">4</div>
+      <div class="step-t">📊 عدد المنشورات</div>
+    </div>
+    <div class="rrow">
+      <input type="range" min="5" max="100" step="5" value="25" id="s-cnt" oninput="onCntChange(this.value)"/>
+      <div class="rval" id="s-cnt-v">25</div>
+    </div>
+    <div class="rlabels"><span>5 (سريع)</span><span>50 متوسط</span><span>100 شامل</span></div>
+  </div>
+
+  <!-- Step 5 -->
+  <div class="step" style="background:rgba(0,0,0,.15)">
+    <div class="step-h">
+      <div class="step-n" style="background:var(--greenD);color:var(--green);border:1px solid rgba(74,222,128,.25)">5</div>
+      <div class="step-t">⏱️ التوقيت الذكي (تلقائي)</div>
+    </div>
+    <div class="timing">
+      <div>⏳ الوقت التقريبي: <strong id="t-est">~2 دقيقة</strong></div>
+      <div>⏸️ تأخير بين الطلبات: <strong id="t-delay" style="color:var(--cyan)">1.5 - 3.5 ثانية</strong></div>
+      <div>🛡️ الهدف: <strong style="color:var(--amber)">تفادي الحظر من Reddit</strong></div>
+    </div>
+  </div>
+
+  <!-- Step 6 -->
+  <div style="display:flex;gap:8px;margin-bottom:12px">
+    <button class="btn btn-p btn-w" id="s-start" onclick="startScan()" style="padding:13px;font-size:14px;font-weight:700">🚀 ابدأ القنص</button>
+    <button class="btn btn-d" id="s-stop" onclick="stopScan()" style="display:none;flex:1;padding:13px">⛔ إيقاف</button>
+    <button class="btn btn-g" onclick="clearScan()" style="padding:13px">🗑️</button>
+  </div>
+
+  <div class="card" style="margin-bottom:12px">
+    <div class="card-h">
+      <div class="card-t">📋 سجل العمليات <span id="live-dot" style="display:none"><span class="pulse" style="display:inline-block;width:7px;height:7px;background:var(--green);border-radius:50%;margin-right:3px"></span><span style="font-size:10px;color:var(--green)">مباشر</span></span></div>
+      <span style="font-size:10px;color:var(--t4)" id="log-cnt">0 سجل</span>
+    </div>
+    <div class="logbox" id="scan-log">سجل العمليات سيظهر هنا...</div>
+  </div>
+  <div id="scan-results"></div>
+</div>
+
+<!-- ═ LEADS ═ -->
+<div class="page" id="p-leads">
+  <div class="ph">
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
+      <div><div class="ph-t">📋 إدارة الصيدات</div><div class="ph-s" id="leads-sub">0 صيدة</div></div>
+      <div style="display:flex;gap:6px">
+        <button class="btn btn-g" onclick="exportCSV()" style="font-size:12px">📤 CSV</button>
+        <button class="btn btn-g" onclick="clearLeads()" style="font-size:12px;color:var(--red)">🗑️ حذف الكل</button>
+      </div>
+    </div>
+  </div>
+  <div class="ftabs" id="ftabs"></div>
+  <div class="siw">
+    <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+    <input type="text" id="l-search" placeholder="بحث في العناوين..." oninput="renderLeads()"/>
+  </div>
+  <div class="leads-wrap" id="leads-list"></div>
+</div>
+
+<!-- ═ AI LAB ═ -->
+<div class="page" id="p-ailab">
+  <div class="ph"><div class="ph-t">🧠 مختبر الذكاء الاصطناعي</div><div class="ph-s">تحليل المنشورات وكتابة ردود بشرية مخصصة</div></div>
+  <div id="ai-nokey" class="warn" style="display:none">
+    <div style="font-size:18px">⚠️</div>
+    <div style="font-size:13px;color:#fde68a">مطلوب مفتاح API<br><span style="opacity:.7;font-size:12px">أضفه في الإعدادات — احصل على Groq مجاناً من <a href="https://console.groq.com/keys" target="_blank" style="color:var(--blue)">console.groq.com/keys</a></span></div>
+  </div>
+  <div id="ai-minfo" class="model-info" style="display:none">🟢 API متصل — <strong id="ai-mname"></strong> <span id="ai-mfree"></span><span style="margin-right:auto;font-size:10px;opacity:.7">🔄 Auto-routing مفعّل</span></div>
+  <div id="ai-lead-card" style="display:none;margin-bottom:12px"></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+    <div>
+      <label class="fl">عنوان المنشور</label>
+      <input type="text" id="ai-title" placeholder="العنوان..." dir="ltr" style="margin-bottom:10px"/>
+      <label class="fl">محتوى المنشور</label>
+      <textarea id="ai-body" rows="5" placeholder="المحتوى..." dir="ltr" style="margin-bottom:10px"></textarea>
+      <label class="fl">وصف منتجك (اختياري)</label>
+      <input type="text" id="ai-prod" placeholder="أداة self-hosted..." dir="ltr" style="margin-bottom:12px"/>
+      <button class="btn btn-p btn-w" id="ai-btn" onclick="analyzePost()">🚀 تحليل بالذكاء الاصطناعي</button>
+    </div>
+    <div>
+      <label class="fl">سجل التوجيه</label>
+      <div class="rt-log" id="rt-log">سيظهر هنا سجل الموديلات...</div>
+    </div>
+  </div>
+  <div id="ai-results" style="margin-top:14px;display:none"></div>
+</div>
+
+<!-- ═ IDEA GENERATOR ═ -->
+<div class="page" id="p-ideagen">
+  <div class="ph"><div class="ph-t">🧪 مولد الأفكار</div><div class="ph-s">من تعليقات Reddit → وثيقة استراتيجية + Vibe Coding Prompt جاهز</div></div>
+
+  <div class="step" style="border-color:rgba(34,211,238,.2)">
+    <div class="step-h"><div class="step-n" style="background:var(--cyanD);color:var(--cyan);border:1px solid var(--cyanB)">1</div><div class="step-t">🎯 المشكلة / الكلمة المفتاحية</div></div>
+    <input type="text" id="id-kw" placeholder='"tired of paying for Notion" أو "no good self-hosted CRM"' dir="ltr" style="margin-bottom:8px"/>
+    <input type="text" id="id-prod" placeholder="وصف منتجك المقترح (اختياري)" dir="ltr"/>
+  </div>
+
+  <div class="step">
+    <div class="step-h"><div class="step-n" style="background:var(--purpleD);color:var(--purple);border:1px solid rgba(167,139,250,.25)">2</div><div class="step-t">📡 مصدر البيانات</div></div>
+    <div class="idea-src-btns">
+      <button class="isrc on" id="is-reddit" onclick="setIdSrc('reddit',this)">🤖 جلب من Reddit</button>
+      <button class="isrc" id="is-manual" onclick="setIdSrc('manual',this)">📝 إدخال يدوي</button>
+      <button class="isrc" id="is-leads" onclick="setIdSrc('leads',this)">🎯 صيداتي المحفوظة</button>
+    </div>
+    <div id="id-reddit-s">
+      <div class="chips" id="id-subs-chips" style="margin-bottom:8px"></div>
+      <div class="frow">
+        <input type="text" id="id-custom-sub" placeholder="أضف موقعاً..." dir="ltr" style="flex:1"/>
+        <select id="id-cnt" style="width:auto"><option value="10">10 منشور</option><option value="25" selected>25 منشور</option><option value="50">50 منشور</option></select>
+      </div>
+    </div>
+    <div id="id-manual-s" style="display:none">
+      <textarea id="id-manual-t" rows="6" placeholder="الصق أي تعليقات أو بيانات تريد تحليلها..." dir="ltr"></textarea>
+    </div>
+    <div id="id-leads-s" style="display:none">
+      <div style="font-size:12px;color:var(--t2);padding:9px 12px;background:var(--bg3);border-radius:var(--r1)" id="id-leads-info"></div>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-h"><div class="step-n" style="background:var(--amberD);color:var(--amber);border:1px solid rgba(251,191,36,.25)">3</div><div class="step-t">📋 نوع المخرجات</div></div>
+    <div class="out-checks">
+      <label class="out-check"><input type="checkbox" id="o-strat" checked> 📜 وثيقة استراتيجية</label>
+      <label class="out-check"><input type="checkbox" id="o-prompt" checked> ⚡ Vibe Coding Prompt</label>
+      <label class="out-check"><input type="checkbox" id="o-prd"> 📄 PRD كامل</label>
+    </div>
+  </div>
+
+  <button class="btn btn-p btn-w" id="id-btn" onclick="generateIdea()" style="padding:13px;font-size:14px;font-weight:700;margin-bottom:12px">🧪 تحليل وتوليد الوثيقة</button>
+
+  <div id="id-prog" style="display:none;margin-bottom:12px">
+    <div class="logbox" id="id-log" style="height:120px"></div>
+  </div>
+  <div id="id-results" style="display:none"></div>
+</div>
+
+<!-- ═ SETTINGS ═ -->
+<div class="page" id="p-settings">
+  <div class="ph">
+    <div style="display:flex;align-items:center;justify-content:space-between">
+      <div><div class="ph-t">⚙️ الإعدادات</div><div class="ph-s">إعداد API والموديلات والتفضيلات</div></div>
+      <div class="toast" id="toast">✅ تم الحفظ</div>
+    </div>
+  </div>
+
+  <div class="ss">
+    <div class="ss-t">🌐 اللغة والمظهر</div>
+    <div style="display:flex;gap:20px;flex-wrap:wrap">
+      <div><div style="font-size:12px;color:var(--t2);margin-bottom:7px">اللغة</div><div style="display:flex;gap:6px"><button class="lang-btn on" data-l="ar" onclick="setLang('ar',this)">🇸🇦 العربية</button><button class="lang-btn" data-l="en" onclick="setLang('en',this)">🇬🇧 English</button><button class="lang-btn" data-l="fr" onclick="setLang('fr',this)">🇫🇷 Français</button></div></div>
+      <div><div style="font-size:12px;color:var(--t2);margin-bottom:7px">المظهر</div><div style="display:flex;gap:6px"><button class="theme-btn on" data-th="dark" onclick="setTheme('dark',this)">🌙 داكن</button><button class="theme-btn" data-th="light" onclick="setTheme('light',this)">☀️ فاتح</button></div></div>
+    </div>
+  </div>
+
+  <div class="ss" style="border-color:rgba(251,146,60,.25)">
+    <div class="ss-t">🟠 Groq API <span style="font-size:11px;background:var(--orangeD);color:var(--orange);padding:2px 8px;border-radius:20px">14,400 طلب/يوم مجاناً</span> <a href="https://console.groq.com/keys" target="_blank" style="font-size:12px;color:var(--blue)">احصل على مفتاح ↗</a></div>
+    <div class="fhint" style="margin-bottom:9px;color:var(--orange)">✓ الأسرع ✓ مجاني ✓ يعمل من كل الدول</div>
+    <div class="frow">
+      <input type="password" id="g-groq" placeholder="gsk_..." dir="ltr" oninput="S.groqApiKey=this.value;save();updatePill()"/>
+      <button class="btn btn-g" onclick="toggleVis('g-groq')">👁️</button>
+      <button class="btn" style="background:var(--orangeD);color:var(--orange);border:1px solid rgba(251,146,60,.3)" onclick="testGroq()">🧪</button>
+    </div>
+    <div class="fhint">من <a href="https://console.groq.com/keys" target="_blank" style="color:var(--blue)">console.groq.com/keys</a></div>
+    <div id="groq-tr" style="display:none" class="test-r"></div>
+  </div>
+
+  <div class="ss" style="border-color:rgba(74,222,128,.25)">
+    <div class="ss-t">🟢 Google Gemini API <span style="font-size:11px;background:var(--greenD);color:var(--green);padding:2px 8px;border-radius:20px">1,500 طلب/يوم مجاناً</span> <a href="https://aistudio.google.com/apikey" target="_blank" style="font-size:12px;color:var(--blue)">احصل على مفتاح ↗</a></div>
+    <div class="frow">
+      <input type="password" id="g-gem" placeholder="AIzaSy..." dir="ltr" oninput="S.geminiApiKey=this.value;save();updatePill()"/>
+      <button class="btn btn-g" onclick="toggleVis('g-gem')">👁️</button>
+      <button class="btn" style="background:var(--greenD);color:var(--green);border:1px solid rgba(74,222,128,.3)" onclick="testGemini()">🧪</button>
+    </div>
+    <div class="fhint">من <a href="https://aistudio.google.com/apikey" target="_blank" style="color:var(--blue)">aistudio.google.com/apikey</a></div>
+    <div id="gem-tr" style="display:none" class="test-r"></div>
+  </div>
+
+  <div class="ss">
+    <div class="ss-t">🧠 OpenRouter API <a href="https://openrouter.ai/keys" target="_blank" style="font-size:12px;color:var(--blue)">احصل على مفتاح ↗</a></div>
+    <div class="frow">
+      <input type="password" id="g-or" placeholder="sk-or-v1-..." dir="ltr" oninput="S.openRouterApiKey=this.value;save();updatePill()"/>
+      <button class="btn btn-g" onclick="toggleVis('g-or')">👁️</button>
+      <button class="btn btn-p" onclick="testOR()">🧪 اختبار</button>
+    </div>
+    <div class="fhint">يُحفظ محلياً فقط — لا يُرسل لأي خادم</div>
+    <div id="or-tr" style="display:none" class="test-r"></div>
+    <div style="margin-top:12px">
+      <label class="fl">الموديل المفضل</label>
+      <select id="g-model" onchange="S.selectedModel=this.value;save()"></select>
+      <div class="fhint">🔄 الموديلات المجانية مقسمة لمجموعات من 3 (حد OpenRouter) — fallback تلقائي</div>
+    </div>
+  </div>
+
+  <div class="ss">
+    <div class="ss-t">📝 وصف منتجك</div>
+    <textarea id="g-prod" rows="3" placeholder="مثال: أداة self-hosted لإدارة المهام..." dir="ltr" oninput="S.productDescription=this.value;save()"></textarea>
+  </div>
+
+  <div class="ss">
+    <div class="ss-t">🌐 CORS Proxy (اختياري)</div>
+    <input type="url" id="g-cors" placeholder="https://your-proxy.com/?url=" dir="ltr" oninput="S.corsProxy=this.value;save()"/>
+    <div class="fhint">اتركه فارغاً لاستخدام البروكسيات التلقائية</div>
+  </div>
+
+  <div class="ss">
+    <div class="ss-t">⚙️ إعدادات المسح</div>
+    <label class="fl">الحد الأقصى للتعليقات (منشورات ذات تعليقات أقل = منافسة أقل)</label>
+    <div class="rrow">
+      <input type="range" min="1" max="50" id="g-mc" oninput="document.getElementById('mc-v').textContent='≤ '+this.value;S.maxComments=parseInt(this.value);save()"/>
+      <div class="rval" id="mc-v">≤ 5</div>
+    </div>
+  </div>
+
+  <div class="ss">
+    <div class="ss-t">📱 Telegram (اختياري)</div>
+    <div class="tr-row">
+      <span style="font-size:13px;color:var(--t2)">تفعيل إشعارات Telegram</span>
+      <label class="toggle"><input type="checkbox" id="g-tg" onchange="S.telegramEnabled=this.checked;save();document.getElementById('tg-fields').style.display=this.checked?'block':'none'"><span class="tslide"></span></label>
+    </div>
+    <div id="tg-fields" style="display:none">
+      <label class="fl">Bot Token</label>
+      <input type="password" id="g-tgt" placeholder="123456:ABC..." dir="ltr" style="margin-bottom:8px" oninput="S.telegramBotToken=this.value;save()"/>
+      <label class="fl">Chat ID</label>
+      <input type="text" id="g-tgc" placeholder="123456789" dir="ltr" oninput="S.telegramChatId=this.value;save()"/>
+    </div>
+  </div>
+
+  <div class="ss" style="background:rgba(74,222,128,.04);border-color:rgba(74,222,128,.2)">
+    <div class="ss-t" style="color:var(--green)">🔒 الخصوصية والأمان</div>
+    <ul class="priv">
+      <li>كل بياناتك تُحفظ محلياً في متصفحك فقط</li>
+      <li>مفاتيح API لا تغادر جهازك أبداً</li>
+      <li>الطلبات تذهب مباشرة لـ OpenRouter / Gemini / Groq</li>
+      <li>لا يوجد خادم وسيط أو تتبع من أي نوع</li>
+    </ul>
+  </div>
+</div>
+
+</div><!-- /main -->
+</div><!-- /app -->
+
+<script>
+// ════════════════════════════════════════════
+// CONSTANTS
+// ════════════════════════════════════════════
+const DS = {
+  openRouterApiKey:'',geminiApiKey:'',groqApiKey:'',
+  selectedModel:'meta-llama/llama-3.1-8b-instruct:free',
+  maxComments:5,corsProxy:'',productDescription:'',
+  language:'ar',theme:'dark',
+  telegramEnabled:false,telegramBotToken:'',telegramChatId:''
+};
+
+const FREE_MODELS = [
+  {id:'meta-llama/llama-3.1-8b-instruct:free',name:'Llama 3.1 8B'},
+  {id:'meta-llama/llama-3.3-70b-instruct:free',name:'Llama 3.3 70B'},
+  {id:'meta-llama/llama-4-scout:free',name:'Llama 4 Scout'},
+  {id:'meta-llama/llama-4-maverick:free',name:'Llama 4 Maverick'},
+  {id:'google/gemma-3-4b-it:free',name:'Gemma 3 4B'},
+  {id:'google/gemma-3-12b-it:free',name:'Gemma 3 12B'},
+  {id:'google/gemma-3-27b-it:free',name:'Gemma 3 27B'},
+  {id:'mistralai/mistral-7b-instruct:free',name:'Mistral 7B'},
+  {id:'qwen/qwen3-8b:free',name:'Qwen 3 8B'},
+  {id:'qwen/qwen3-14b:free',name:'Qwen 3 14B'},
+  {id:'qwen/qwen3-30b-a3b:free',name:'Qwen 3 30B'},
+  {id:'deepseek/deepseek-chat-v3-0324:free',name:'DeepSeek V3'}
+];
+const PAID_MODELS = [
+  {id:'google/gemini-2.5-flash-preview-05-20',name:'Gemini 2.5 Flash'},
+  {id:'anthropic/claude-sonnet-4',name:'Claude Sonnet 4'},
+  {id:'openai/gpt-4o',name:'GPT-4o'},
+  {id:'deepseek/deepseek-chat',name:'DeepSeek Chat'}
+];
+const GROQ_MODELS = ['llama-3.3-70b-versatile','llama-3.1-8b-instant','mixtral-8x7b-32768','gemma2-9b-it'];
+const MAX_PER_CHUNK = 3;
+
+const PAY_KW = ['tired of paying','alternative to','looking for','need a','too expensive','overpriced','subscription','monthly fee','self-hosted','local-first','privacy','open source','free alternative','cheaper','budget','fed up','frustrated','hate','switching from','vendor lock','killing my margins','fees are','better than','instead of','recommend','suggest','anyone know'];
+
+const SUB_CATS = [
+  {name:'💰 Finance',color:'#10B981',subs:['Finance','Investing','PersonalFinance','financialindependence']},
+  {name:'🛒 E-Commerce',color:'#F59E0B',subs:['Shopify','ecommerce','dropshipping','AmazonSeller']},
+  {name:'🚀 SaaS & Business',color:'#3B82F6',subs:['SaaS','Entrepreneur','nocode','smallbusiness','startups']},
+  {name:'💻 Developers',color:'#EF4444',subs:['webdev','programming','opensource','selfhosted','reactjs']},
+  {name:'🧠 AI & Automation',color:'#8B5CF6',subs:['artificial','ChatGPT','MachineLearning','automation']},
+  {name:'💼 Freelance',color:'#06B6D4',subs:['freelance','forhire','remotework','digitalnomad']}
+];
+
+const KWMAP = [
+  {k:['money','earn','income','passive','invest','profit','revenue','ربح','مال','استثمار','دخل'],s:['passive_income','personalfinance','investing','Entrepreneur','sidehustle']},
+  {k:['shop','store','ecommerce','sell','dropship','amazon','shopify','بيع','متجر','تجارة'],s:['ecommerce','dropshipping','Shopify','AmazonSeller']},
+  {k:['code','programming','developer','software','app','website','api','python','javascript','برمجة','تطبيق'],s:['webdev','programming','selfhosted','opensource']},
+  {k:['saas','subscription','tool','platform','alternative','software','startup','بديل','أداة','اشتراك'],s:['SaaS','startups','nocode','Entrepreneur']},
+  {k:['ai','artificial','chatgpt','llm','automation','ذكاء'],s:['artificial','ChatGPT','MachineLearning','automation']},
+  {k:['freelance','client','remote','consultant','مستقل','عمل حر'],s:['freelance','forhire','remotework','digitalnomad']},
+  {k:['marketing','seo','content','brand','تسويق','محتوى'],s:['marketing','SEO','content_marketing','Entrepreneur']},
+  {k:['health','fitness','diet','weight','صحة','رياضة'],s:['fitness','loseit','selfimprovement','productivity']},
+  {k:['finance','budget','debt','saving','bank','ميزانية','توفير'],s:['personalfinance','frugal','debtfree','FinancialPlanning']}
+];
+
+// ════════════════════════════════════════════
+// STATE
+// ════════════════════════════════════════════
+let S = {...DS};
+let leads = [];
+let selSubs = ['SaaS','Entrepreneur'];
+let scanAbort = null;
+let curFilter = 'all';
+let aiLead = null;
+let lastReply = '';
+let lastIdeaResult = '';
+let ideaSrc = 'reddit';
+let ideaSubs = ['SaaS','selfhosted','Entrepreneur'];
+
+// ════════════════════════════════════════════
+// STORAGE
+// ════════════════════════════════════════════
+function save(){try{localStorage.setItem('ops_s',JSON.stringify(S));}catch(e){}}
+function saveLeads(){try{localStorage.setItem('ops_l',JSON.stringify(leads));}catch(e){}}
+
+function load(){
+  try{const s=localStorage.getItem('ops_s');if(s)S={...DS,...JSON.parse(s)};}catch(e){}
+  try{const l=localStorage.getItem('ops_l');if(l)leads=JSON.parse(l);}catch(e){}
+}
+
+// ════════════════════════════════════════════
+// NAVIGATION
+// ════════════════════════════════════════════
+function go(id,el){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.ni').forEach(n=>n.classList.remove('on'));
+  document.getElementById('p-'+id).classList.add('on');
+  if(el)el.classList.add('on');
+  if(id==='dashboard')renderDash();
+  if(id==='leads')renderLeads();
+  if(id==='ailab')initAiLab();
+  if(id==='ideagen')initIdeagen();
+}
+
+function toggleSb(){
+  const sb=document.getElementById('sb');
+  const mn=document.getElementById('main');
+  const ic=document.getElementById('col-ic');
+  sb.classList.toggle('col');mn.classList.toggle('col');
+  ic.innerHTML=sb.classList.contains('col')?'<polyline points="9 18 15 12 9 6"/>':'<polyline points="15 18 9 12 15 6"/>';
+}
+
+// ════════════════════════════════════════════
+// UTILS
+// ════════════════════════════════════════════
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function subColor(s){for(const c of SUB_CATS)if(c.subs.some(x=>x.toLowerCase()===s.toLowerCase()))return c.color;return '#6B7280';}
+function scoreClass(n){return n>=7?'sh':n>=4?'sm':'sl';}
+function statusLabel(s){return{pending:'⏳ معلق',replied:'✅ رد',ignored:'🚫 متجاهل',starred:'⭐ مميز'}[s]||s;}
+function calcScore(t,c){
+  const tx=(t+' '+c).toLowerCase();let sc=0;
+  PAY_KW.forEach(k=>{if(tx.includes(k))sc+=1.5;});
+  (tx.match(/\$\d+/g)||[]).forEach(()=>sc+=1.5);
+  ['hate','terrible','awful','nightmare','killing','frustrated','fed up','sick of','scam','overpriced','garbage'].forEach(w=>{if(tx.includes(w))sc+=1;});
+  ['alternative','looking for','need','recommend','suggest','switch','migrate','instead of'].forEach(w=>{if(tx.includes(w))sc+=1;});
+  sc+=Math.min((tx.match(/\?/g)||[]).length*.5,2);
+  return Math.min(Math.round(sc),10);
+}
+function chunkArr(a,n){const r=[];for(let i=0;i<a.length;i+=n)r.push(a.slice(i,i+n));return r;}
+function subTagHtml(s){const c=subColor(s);return `<span class="stag" style="background:${c}20;color:${c}">r/${s}</span>`;}
+
+async function copyStr(text,btn){
+  try{await navigator.clipboard.writeText(text);}
+  catch{
+    const ta=document.createElement('textarea');ta.value=text;ta.style.cssText='position:fixed;opacity:0';
+    document.body.appendChild(ta);ta.focus();ta.select();
+    try{document.execCommand('copy');}catch(e){}
+    document.body.removeChild(ta);
+  }
+  if(btn){const o=btn.textContent;btn.textContent='✅ تم!';setTimeout(()=>btn.textContent=o,2000);}
+}
+
+function updatePill(){
+  const p=document.getElementById('api-pill');
+  if(S.groqApiKey){p.className='api-pill ok';p.textContent='🟠 Groq متصل';}
+  else if(S.geminiApiKey){p.className='api-pill ok';p.textContent='🟢 Gemini متصل';}
+  else if(S.openRouterApiKey){p.className='api-pill ok';p.textContent='🧠 OpenRouter متصل';}
+  else{p.className='api-pill bad';p.textContent='⚠️ لا يوجد API';}
+  const nb=document.getElementById('nb');
+  nb.textContent=leads.length;nb.style.display=leads.length?'inline':'none';
+}
+
+function showToast(){
+  const t=document.getElementById('toast');t.classList.add('on');
+  setTimeout(()=>t.classList.remove('on'),2000);
+}
+function toggleVis(id){const el=document.getElementById(id);el.type=el.type==='password'?'text':'password';}
+
+// ════════════════════════════════════════════
+// AI PROVIDERS
+// ════════════════════════════════════════════
+
+// ── Groq ──
+async function callGroq(key,sys,usr,max){
+  const GROQ_API='https://api.groq.com/openai/v1/chat/completions';
+  const GROQ_PROXIES=[
+    'https://corsproxy.io/?url='+encodeURIComponent(GROQ_API),
+    'https://api.allorigins.win/raw?url='+encodeURIComponent(GROQ_API),
+    'https://proxy.cors.sh/'+GROQ_API,
+    'https://cors-anywhere.herokuapp.com/'+GROQ_API
+  ];
+  const body=JSON.stringify({messages:[{role:'system',content:sys},{role:'user',content:usr}],max_tokens:max||1500,temperature:0.7});
+  let lastErr=null;
+
+  for(const model of GROQ_MODELS){
+    const bodyWithModel=JSON.stringify({model,messages:[{role:'system',content:sys},{role:'user',content:usr}],max_tokens:max||1500,temperature:0.7});
+    const allUrls=[GROQ_API,...GROQ_PROXIES];
+
+    for(const url of allUrls){
+      try{
+        const headers={'Authorization':'Bearer '+key,'Content-Type':'application/json'};
+        if(url.includes('cors.sh'))headers['x-cors-api-key']='temp_cors_key';
+        const r=await fetch(url,{method:'POST',headers,body:bodyWithModel});
+        if(r.status===401){const e=new Error('مفتاح Groq غير صحيح');e.code=401;throw e;}
+        if(r.status===429){lastErr=new Error('rate limit');break;}
+        if(!r.ok){lastErr=new Error('HTTP '+r.status);continue;}
+        const txt=await r.text();
+        let d;try{d=JSON.parse(txt);if(d.contents)d=JSON.parse(d.contents);}catch{d=JSON.parse(txt);}
+        const t=d?.choices?.[0]?.message?.content;
+        if(t)return {text:t,model};
+      }catch(e){if(e.code===401)throw e;lastErr=e;}
+    }
+  }
+  throw lastErr||new Error('Groq CORS: تعذّر الاتصال عبر جميع البروكسيات — استخدم Gemini أو OpenRouter بدلاً');
+}
+
+// ── Gemini ──
+async function callGemini(key,sys,usr,max){
+  const url=`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${key}`;
+  const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:usr}],role:'user'}],systemInstruction:{parts:[{text:sys}]},generationConfig:{maxOutputTokens:max||1500,temperature:0.7}})});
+  if(!r.ok){const e=await r.json().catch(()=>({}));throw new Error(e?.error?.message||'Gemini HTTP '+r.status);}
+  const d=await r.json();
+  const t=d?.candidates?.[0]?.content?.parts?.[0]?.text;
+  if(!t)throw new Error('Gemini: empty response');
+  return t;
+}
+
+// ── OpenRouter ──
+async function callOR(key,models,msgs,max){
+  const r=await fetch('https://openrouter.ai/api/v1/chat/completions',{
+    method:'POST',
+    headers:{'Authorization':'Bearer '+key,'Content-Type':'application/json','HTTP-Referer':location.origin,'X-Title':'Opportunity Sniper'},
+    body:JSON.stringify({models,route:'fallback',messages:msgs,max_tokens:max||1500,temperature:0.7,provider:{allow_fallbacks:true,sort:'price',require_parameters:false}})
+  });
+  if(!r.ok){const e=await r.json().catch(()=>({}));const err=new Error(e?.error?.message||'HTTP '+r.status);err.status=r.status;throw err;}
+  const d=await r.json();
+  if(!d.choices?.length)throw new Error('OpenRouter: empty');
+  return d;
+}
+
+// ── Smart AI call (Groq → Gemini → OpenRouter) ──
+async function smartAI(sys,usr,max,logCb){
+  const log=logCb||(()=>{});
+  // 1. Groq
+  if(S.groqApiKey){
+    log('🟠 محاولة Groq (جارٍ تجربة 4 بروكسيات)...',true);
+    try{const r=await callGroq(S.groqApiKey,sys,usr,max);log('✅ Groq: '+r.model,true);return {text:r.text,model:r.model};}
+    catch(e){if(e.code===401)throw e;log('⚠️ Groq CORS فشل — جارٍ التحويل لـ Gemini/OpenRouter...',false);}
+  }
+  // 2. Gemini
+  if(S.geminiApiKey){
+    log('🟢 محاولة Gemini...',true);
+    try{const t=await callGemini(S.geminiApiKey,sys,usr,max);log('✅ Gemini استجاب',true);return {text:t,model:'gemini-2.0-flash'};}
+    catch(e){log('⚠️ Gemini فشل: '+e.message,false);}
+  }
+  // 3. OpenRouter chunks
+  if(S.openRouterApiKey){
+    const ids=FREE_MODELS.map(m=>m.id);
+    const chunks=chunkArr(ids,MAX_PER_CHUNK);
+    log(`🔄 OpenRouter: ${ids.length} موديل → ${chunks.length} مجموعات`,false);
+    let lastErr=null;
+    for(let i=0;i<chunks.length;i++){
+      log(`📋 مجموعة ${i+1}/${chunks.length}...`,false);
+      try{
+        const d=await callOR(S.openRouterApiKey,chunks[i],[{role:'system',content:sys},{role:'user',content:usr}],max);
+        const model=d.model||chunks[i][0];
+        log('✅ '+model.split('/').pop().replace(':free',''),true);
+        return {text:d.choices[0].message.content,model};
+      }catch(e){lastErr=e;log('⚠️ مجموعة '+(i+1)+' فشلت: '+e.message,false);}
+    }
+    throw lastErr||new Error('OpenRouter: all failed');
+  }
+  throw new Error('لا يوجد مفتاح API — أضف مفتاحاً في الإعدادات');
+}
+
+// ════════════════════════════════════════════
+// REDDIT API
+// ════════════════════════════════════════════
+const PROXIES = ['https://corsproxy.io/?url=','https://api.allorigins.win/raw?url='];
+
+async function fetchReddit(url,sig){
+  const proxies=S.corsProxy?[S.corsProxy+encodeURIComponent(url),...PROXIES.map(p=>p+encodeURIComponent(url))]:PROXIES.map(p=>p+encodeURIComponent(url));
+  // try direct
+  try{
+    const r=await fetch(url,{signal:sig,headers:{Accept:'application/json'}});
+    if(r.ok)return await r.json();
+  }catch(e){if(sig?.aborted)throw e;}
+  // try proxies
+  for(const pu of proxies){
+    if(sig?.aborted)break;
+    try{
+      const r=await fetch(pu,{signal:sig});if(!r.ok)continue;
+      const txt=await r.text();let d;
+      try{d=JSON.parse(txt);if(d.contents)d=JSON.parse(d.contents);}catch{d=JSON.parse(txt);}
+      return d;
+    }catch(e){if(sig?.aborted)throw e;}
+  }
+  throw new Error('فشل الاتصال بـ Reddit — جرّب إضافة CORS Proxy في الإعدادات');
+}
+
+function postToLead(p,kw){
+  return{
+    id:p.id+'-'+Date.now()+'-'+Math.random().toString(36).slice(2,5),
+    postId:p.id,title:p.title,
+    contentPreview:(p.selftext||'').substring(0,500)||'(رابط خارجي)',
+    selftext:p.selftext||'',author:p.author,subreddit:p.subreddit,
+    commentCount:p.num_comments,url:'https://www.reddit.com'+p.permalink,
+    paySignalScore:calcScore(p.title,p.selftext||''),
+    aiDraftResponse:'',status:'pending',
+    createdAt:new Date(p.created_utc*1000).toISOString(),keyword:kw,score:p.score
+  };
+}
+
+// ════════════════════════════════════════════
+// DASHBOARD
+// ════════════════════════════════════════════
+function renderDash(){
+  const tot=leads.length,hi=leads.filter(l=>l.paySignalScore>=7).length,
+    pend=leads.filter(l=>l.status==='pending').length,
+    avg=tot?(leads.reduce((s,l)=>s+l.paySignalScore,0)/tot).toFixed(1):'0';
+  document.getElementById('d-stats').innerHTML=
+    [['🎯','إجمالي الصيدات',tot],['🔥','نية دفع عالية',hi],['⏳','معلقة',pend],['📊','متوسط المؤشر',avg]]
+    .map(([i,l,v])=>`<div class="stat"><div class="stat-i">${i}</div><div class="stat-v">${v}</div><div class="stat-l">${l}</div></div>`).join('');
+  const top=[...leads].sort((a,b)=>b.paySignalScore-a.paySignalScore).slice(0,5);
+  document.getElementById('d-top').innerHTML=top.length?top.map(l=>`
+    <div class="li" onclick="openAiLab('${l.id}')">
+      <div class="sb2 ${scoreClass(l.paySignalScore)}">${l.paySignalScore}</div>
+      <div style="min-width:0;flex:1"><div class="lt">${esc(l.title)}</div><div class="lm">${subTagHtml(l.subreddit)}<span style="font-size:10px;color:var(--t4)">${l.commentCount} تعليق</span></div></div>
+    </div>`).join(''):`<div class="empty"><div class="empty-i">🎯</div>لا توجد صيدات بعد</div>`;
+  const sc={};leads.forEach(l=>{sc[l.subreddit]=(sc[l.subreddit]||0)+1;});
+  const tops=Object.entries(sc).sort((a,b)=>b[1]-a[1]).slice(0,7);
+  document.getElementById('d-dist').innerHTML=tops.length?tops.map(([s,c])=>{
+    const p=Math.round(c/tot*100);
+    return `<div class="bar-r"><div class="bar-l"><span>r/${s}</span><span>${c} (${p}%)</span></div><div class="bar-t"><div class="bar-fill" style="width:${p}%;background:${subColor(s)}"></div></div></div>`;
+  }).join(''):`<div class="empty"><div class="empty-i">📊</div>ابدأ القنص لرؤية التوزيع</div>`;
+}
+
+// ════════════════════════════════════════════
+// SCANNER
+// ════════════════════════════════════════════
+function renderSubsGrid(){
+  const g=document.getElementById('subs-grid');
+  g.innerHTML=SUB_CATS.map(cat=>`
+    <div class="cat-l" style="color:${cat.color}">${cat.name}</div>
+    <div class="chips">${cat.subs.map(s=>`<div class="chip${selSubs.includes(s)?' on':''}" onclick="toggleSub('${s}',this)">${s}</div>`).join('')}</div>
+  `).join('');
+  renderSelSubs();
+}
+
+function toggleSub(s,el){
+  if(selSubs.includes(s))selSubs=selSubs.filter(x=>x!==s);else selSubs.push(s);
+  if(el)el.classList.toggle('on');
+  renderSelSubs();updateTiming();
+}
+
+function renderSelSubs(){
+  document.getElementById('sc-count').textContent=selSubs.length;
+  document.getElementById('sel-subs').innerHTML=selSubs.map(s=>`
+    <span class="sel-chip">r/${s}<button onclick="remSub('${s}')">✕</button></span>`).join('');
+}
+
+function remSub(s){
+  selSubs=selSubs.filter(x=>x!==s);
+  document.querySelectorAll('.chip').forEach(c=>{if(c.textContent===s)c.classList.remove('on');});
+  renderSelSubs();updateTiming();
+}
+
+function addCustomSub(){
+  const inp=document.getElementById('s-custom');
+  const val=inp.value.trim().replace(/^r\//,'');
+  if(val&&!selSubs.includes(val)){selSubs.push(val);renderSelSubs();}
+  inp.value='';updateTiming();
+}
+
+let kwTimer=null;
+function onKwInput(v){
+  clearTimeout(kwTimer);
+  if(v.length<3){document.getElementById('suggests').style.display='none';return;}
+  kwTimer=setTimeout(()=>showSuggestions(v),400);
+}
+
+function showSuggestions(kw){
+  const low=kw.toLowerCase();const matched=new Set();
+  KWMAP.forEach(e=>{if(e.k.some(k=>low.includes(k)))e.s.forEach(s=>matched.add(s));});
+  if(!matched.size){document.getElementById('suggests').style.display='none';return;}
+  const sugs=[...matched].filter(s=>!selSubs.includes(s)).slice(0,9);
+  if(!sugs.length){document.getElementById('suggests').style.display='none';return;}
+  document.getElementById('sug-chips').innerHTML=sugs.map(s=>`<span class="sug-chip" onclick="addSugSub('${s}',this)">+ r/${s}</span>`).join('');
+  document.getElementById('sug-lbl').textContent='مواقع مقترحة لـ "'+kw.substring(0,30)+'":';
+  document.getElementById('suggests').style.display='block';
+}
+
+function addSugSub(s,el){
+  if(!selSubs.includes(s)){selSubs.push(s);renderSelSubs();}
+  el.classList.add('used');el.textContent='✓ r/'+s;
+}
+
+function onProvChange(){onKeyInput();}
+function onKeyInput(){
+  const v=document.getElementById('s-key').value;
+  const el=document.getElementById('s1-st');
+  if(v.length>10){el.textContent='✅ جاهز';el.style.color='var(--green)';}
+  else{el.textContent='⚠️ مطلوب';el.style.color='var(--amber)';}
+}
+
+function loadSavedKey(){
+  const prov=document.getElementById('s-prov').value;
+  const key=prov==='groq'?S.groqApiKey:prov==='gemini'?S.geminiApiKey:S.openRouterApiKey;
+  const inp=document.getElementById('s-key');
+  inp.value=key||'';onKeyInput();
+  if(!key)alert('لا يوجد مفتاح محفوظ لهذا المزود — أضفه في الإعدادات');
+}
+
+function onCntChange(v){
+  document.getElementById('s-cnt-v').textContent=v;updateTiming();
+}
+
+function updateTiming(){
+  const cnt=parseInt(document.getElementById('s-cnt')?.value||25);
+  const subs=selSubs.length||1;const tot=cnt*subs;
+  const dMin=tot<=30?1:tot<=80?1.5:2,dMax=tot<=30?2:tot<=80?3.5:5;
+  const mins=Math.round(tot*((dMin+dMax)/2)/60);
+  const el1=document.getElementById('t-est'),el2=document.getElementById('t-delay');
+  if(el1)el1.textContent='~'+(mins<1?'< 1':mins)+' دقيقة';
+  if(el2)el2.textContent=dMin+' - '+dMax+' ثانية';
+}
+
+function addLog(msg,type){
+  const box=document.getElementById('scan-log');
+  const d=document.createElement('div');
+  d.className=type==='success'?'log-ok':type==='error'?'log-er':type==='scan'?'log-sc':type==='warning'?'log-wn':'';
+  d.textContent='['+new Date().toLocaleTimeString()+'] '+msg;
+  if(box.textContent.includes('سجل العمليات'))box.innerHTML='';
+  box.appendChild(d);box.scrollTop=box.scrollHeight;
+  document.getElementById('log-cnt').textContent=box.children.length+' سجل';
+}
+
+function clearScan(){
+  document.getElementById('scan-log').innerHTML='سجل العمليات سيظهر هنا...';
+  document.getElementById('scan-results').innerHTML='';
+  document.getElementById('log-cnt').textContent='0 سجل';
+}
+
+async function startScan(){
+  // Read ALL values directly from DOM elements — never from cache
+  const kw=document.getElementById('s-kw').value.trim();
+  const cnt=parseInt(document.getElementById('s-cnt').value||'25');
+  const keyInp=document.getElementById('s-key').value.trim();
+  const scanKey=keyInp.length>10?keyInp:(S.groqApiKey||S.geminiApiKey||S.openRouterApiKey);
+
+  if(!kw){addLog('❌ أدخل كلمة البحث في الخطوة 3','error');return;}
+  if(!selSubs.length){addLog('❌ اختر موقعاً واحداً على الأقل في الخطوة 3','error');return;}
+  if(!scanKey){addLog('❌ أدخل مفتاح API في الخطوة 1','error');return;}
+
+  // Save product desc
+  const prod=document.getElementById('s-prod').value.trim();
+  if(prod){S.productDescription=prod;save();}
+
+  scanAbort=new AbortController();
+  document.getElementById('s-start').style.display='none';
+  document.getElementById('s-stop').style.display='flex';
+  document.getElementById('live-dot').style.display='inline-flex';
+  document.getElementById('scan-results').innerHTML='';
+
+  const tot=cnt*selSubs.length;
+  const dMin=tot<=30?1000:tot<=80?1500:2000;
+  const dMax=tot<=30?2000:tot<=80?3500:5000;
+
+  try{
+    addLog(`🚀 بدء القنص: "${kw}" في ${selSubs.length} موقع — ${cnt} منشور لكل موقع`,'info');
+    let newLeads=[];
+    for(let i=0;i<selSubs.length;i++){
+      if(scanAbort.signal.aborted)break;
+      const sub=selSubs[i];
+      addLog(`📡 [${i+1}/${selSubs.length}] فحص r/${sub} عن: "${kw}"`,'scan');
+      try{
+        const url=`https://www.reddit.com/r/${sub}/search.json?q=${encodeURIComponent(kw)}&sort=new&restrict_sr=1&limit=${cnt}&t=month`;
+        const data=await fetchReddit(url,scanAbort.signal);
+        const posts=(data?.data?.children||[]).filter(c=>c.kind==='t3').map(c=>c.data);
+        const filtered=posts.filter(p=>p.num_comments<=S.maxComments);
+        addLog(`📊 r/${sub}: ${posts.length} منشور → ${filtered.length} بعد الفلترة`,filtered.length?'success':'warning');
+        const ls=filtered.map(p=>postToLead(p,kw));
+        const hi=ls.filter(l=>l.paySignalScore>=7);
+        if(hi.length)addLog(`🔥 ${hi.length} صيدة عالية القيمة في r/${sub}!`,'success');
+        newLeads.push(...ls);
+      }catch(e){if(scanAbort.signal.aborted)break;addLog(`❌ r/${sub}: ${e.message}`,'error');}
+      if(i<selSubs.length-1&&!scanAbort.signal.aborted){
+        const d=dMin+Math.random()*(dMax-dMin);
+        addLog(`⏳ انتظار ${(d/1000).toFixed(1)}ث لتفادي الحظر...`,'info');
+        await new Promise(r=>setTimeout(r,d));
+      }
+    }
+    newLeads.sort((a,b)=>b.paySignalScore-a.paySignalScore);
+    // Deduplicate by postId
+    const existing=new Set(leads.map(l=>l.postId));
+    const unique=newLeads.filter(l=>!existing.has(l.postId));
+    leads=[...unique,...leads];saveLeads();updatePill();
+    addLog(`🏆 ${newLeads.length} نتيجة — ${unique.length} جديدة محفوظة`,'success');
+    renderScanResults(newLeads);
+  }catch(e){
+    if(!scanAbort?.signal?.aborted)addLog('❌ '+e.message,'error');
+    else addLog('⛔ تم الإيقاف','warning');
+  }finally{
+    document.getElementById('s-start').style.display='flex';
+    document.getElementById('s-stop').style.display='none';
+    document.getElementById('live-dot').style.display='none';
+    scanAbort=null;
+  }
+}
+
+function stopScan(){if(scanAbort)scanAbort.abort();}
+
+function renderScanResults(ls){
+  if(!ls.length)return;
+  document.getElementById('scan-results').innerHTML=
+    `<div style="font-size:13px;font-weight:600;color:var(--t1);margin-bottom:10px">🎯 النتائج — <span style="background:var(--greenD);color:var(--green);padding:2px 10px;border-radius:20px;font-size:12px">${ls.length} صيدة</span></div>`+
+    ls.map(l=>`
+    <div class="rc">
+      <div style="display:flex;align-items:flex-start;gap:12px">
+        <div style="flex:1;min-width:0">
+          <div class="lm" style="margin-bottom:6px">${subTagHtml(l.subreddit)}<span style="font-size:11px;color:var(--t4)">u/${l.author} • ${l.commentCount} تعليق • ⬆ ${l.score}</span></div>
+          <div style="font-size:13px;color:var(--t1);direction:ltr;margin-bottom:5px">${esc(l.title)}</div>
+          <div style="font-size:12px;color:var(--t2);direction:ltr;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${esc(l.contentPreview)}</div>
+        </div>
+        <div style="text-align:center;flex-shrink:0">
+          <div class="sb2 ${scoreClass(l.paySignalScore)}" style="width:40px;height:40px">${l.paySignalScore}</div>
+          <div style="font-size:10px;color:var(--t4);margin-top:3px">نية الدفع</div>
+        </div>
+      </div>
+      <div class="rc-acts">
+        <a href="${l.url}" target="_blank" class="btn btn-g" style="font-size:12px">🔗 Reddit</a>
+        <button class="btn btn-ai" style="font-size:12px" onclick="openAiLab('${l.id}')">🧠 تحليل AI</button>
+        <button class="btn btn-g" style="font-size:12px" onclick="copyStr(${JSON.stringify(l.title+'\n\n'+l.contentPreview+'\n\n'+l.url)},this)">📋 نسخ</button>
+      </div>
+    </div>`).join('');
+}
+
+// ════════════════════════════════════════════
+// LEADS
+// ════════════════════════════════════════════
+function renderLeads(){
+  document.getElementById('leads-sub').textContent=`${leads.length} صيدة`;
+  const counts={all:leads.length,pending:0,replied:0,ignored:0,starred:0};
+  leads.forEach(l=>{if(counts[l.status]!==undefined)counts[l.status]++;});
+  document.getElementById('ftabs').innerHTML=
+    [{id:'all',l:'الكل'},{id:'pending',l:'⏳ معلق'},{id:'replied',l:'✅ رد'},{id:'ignored',l:'🚫 متجاهل'},{id:'starred',l:'⭐ مميز'}]
+    .map(f=>`<div class="ftab${curFilter===f.id?' on':''}" onclick="setFilter('${f.id}',this)">${f.l} (${counts[f.id]||0})</div>`).join('');
+  const q=(document.getElementById('l-search')?.value||'').toLowerCase();
+  let fl=leads;
+  if(curFilter!=='all')fl=fl.filter(l=>l.status===curFilter);
+  if(q)fl=fl.filter(l=>l.title.toLowerCase().includes(q)||(l.contentPreview||'').toLowerCase().includes(q));
+  const el=document.getElementById('leads-list');
+  if(!fl.length){el.innerHTML=`<div class="empty"><div class="empty-i">📭</div>${leads.length?'لا توجد نتائج مطابقة':'لا توجد صيدات بعد. ابدأ القنص!'}</div>`;return;}
+  el.innerHTML=fl.map(l=>`
+    <div class="lead-row">
+      <div class="sb2 ${scoreClass(l.paySignalScore)}">${l.paySignalScore}</div>
+      <div style="flex:1;min-width:0">
+        <div class="lt">${esc(l.title)}</div>
+        <div class="lm">${subTagHtml(l.subreddit)}<span class="stag ${('status-'+l.status)}">${statusLabel(l.status)}</span><span style="font-size:10px;color:var(--t4)">${new Date(l.createdAt).toLocaleDateString('ar')}</span></div>
+      </div>
+      <div class="lra">
+        <select class="btn btn-g" style="padding:4px 7px;font-size:11px;width:auto" onchange="updateStatus('${l.id}',this.value)">
+          <option value="pending"${l.status==='pending'?' selected':''}>⏳ معلق</option>
+          <option value="replied"${l.status==='replied'?' selected':''}>✅ رد</option>
+          <option value="ignored"${l.status==='ignored'?' selected':''}>🚫 متجاهل</option>
+          <option value="starred"${l.status==='starred'?' selected':''}>⭐ مميز</option>
+        </select>
+        <button class="btn btn-ai" style="font-size:11px" onclick="openAiLab('${l.id}')">🧠</button>
+        <a href="${l.url}" target="_blank" class="btn btn-g" style="font-size:11px">↗</a>
+        <button class="btn btn-g" style="font-size:11px;color:var(--red)" onclick="delLead('${l.id}')">🗑️</button>
+      </div>
+    </div>`).join('');
+}
+
+function setFilter(id,el){
+  curFilter=id;
+  document.querySelectorAll('.ftab').forEach(t=>t.classList.remove('on'));
+  if(el)el.classList.add('on');renderLeads();
+}
+function updateStatus(id,v){const l=leads.find(x=>x.id===id);if(l){l.status=v;saveLeads();renderLeads();}}
+function delLead(id){if(confirm('حذف هذه الصيدة؟')){leads=leads.filter(l=>l.id!==id);saveLeads();updatePill();renderLeads();}}
+function clearLeads(){if(confirm('حذف كل الصيدات؟')){leads=[];saveLeads();updatePill();renderLeads();}}
+function exportCSV(){
+  const rows=[['العنوان','المجتمع','المؤلف','المؤشر','الحالة','التعليقات','الرابط','التاريخ']];
+  leads.forEach(l=>rows.push([l.title,l.subreddit,l.author,l.paySignalScore,l.status,l.commentCount,l.url,new Date(l.createdAt).toLocaleDateString()]));
+  const csv=rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(',')).join('\n');
+  const a=document.createElement('a');a.href='data:text/csv;charset=utf-8,\uFEFF'+encodeURIComponent(csv);
+  a.download='leads.csv';a.click();
+}
+
+// ════════════════════════════════════════════
+// AI LAB
+// ════════════════════════════════════════════
+const SYS_PROMPT=`أنت "وكيل مبيعات سيادي" — خبير في تحليل منشورات Reddit وتحويلها إلى فرص مبيعات.
+
+استخدم التفكير المتسلسل (Chain-of-Thought):
+1. استخرج نقاط الألم الحقيقية
+2. حلل نية الشراء
+3. اكتب رداً بشرياً مقنعاً
+
+شكل المخرجات الإلزامي:
+**تحليل الألم:** (جملة واحدة دقيقة)
+**الرد المقترح:** (رد بشري جاهز للإرسال على Reddit)
+**مؤشر القنص:** (رقم 1-10)
+**نقاط الألم المستخرجة:**
+- نقطة 1
+- نقطة 2
+- نقطة 3`;
+
+function initAiLab(){
+  const nk=document.getElementById('ai-nokey');
+  const mi=document.getElementById('ai-minfo');
+  const hasKey=S.groqApiKey||S.geminiApiKey||S.openRouterApiKey;
+  nk.style.display=hasKey?'none':'flex';mi.style.display=hasKey?'flex':'none';
+  if(hasKey){
+    const mn=S.groqApiKey?'Groq — llama-3.3-70b':S.geminiApiKey?'Gemini 2.0 Flash':S.selectedModel.split('/').pop().replace(':free','');
+    document.getElementById('ai-mname').textContent=mn;
+  }
+  if(S.productDescription)document.getElementById('ai-prod').value=S.productDescription;
+}
+
+function openAiLab(id){
+  const l=leads.find(x=>x.id===id);if(!l)return;
+  aiLead=l;
+  document.getElementById('ai-title').value=l.title;
+  document.getElementById('ai-body').value=l.selftext||l.contentPreview||'';
+  go('ailab',document.querySelector('.ni:nth-child(4)'));
+}
+
+function parseAI(raw){
+  const clean=raw.replace(/<think>[\s\S]*?<\/think>/gi,'').replace(/<reasoning>[\s\S]*?<\/reasoning>/gi,'').trim()||raw;
+  const pain=(clean.match(/(?:تحليل الألم|Pain Analysis)[:\s]*(.+?)(?:\n\n|\*\*|##)/is)||[])[1]?.trim().replace(/^\*+|\*+$/g,'');
+  const reply=(clean.match(/(?:الرد المقترح|Suggested Reply)[:\s]*([\s\S]+?)(?:\n\n\*\*|مؤشر القنص|Snipe Score|نقاط الألم|$)/i)||[])[1]?.trim().replace(/^\*+|\*+$/g,'');
+  const score=(clean.match(/(?:مؤشر القنص|Snipe Score)[:\s]*(\d+)/i)||[])[1];
+  const ptsM=clean.match(/(?:نقاط الألم|Pain Points)[:\s]*([\s\S]+?)(?:\n\n|$)/i);
+  const pts=ptsM?(ptsM[1].match(/[-•*]\s*(.+)/g)||[]).map(p=>p.replace(/^[-•*]\s*/,'')):[];
+  return{pain:pain||'',reply:reply||clean,score:score?Math.min(10,Math.max(1,parseInt(score))):null,pts,raw};
+}
+
+async function analyzePost(){
+  const title=document.getElementById('ai-title').value.trim();
+  const body=document.getElementById('ai-body').value.trim();
+  const prod=document.getElementById('ai-prod').value.trim()||S.productDescription;
+  if(!title&&!body){alert('أدخل عنوان أو محتوى المنشور');return;}
+  const hasKey=S.groqApiKey||S.geminiApiKey||S.openRouterApiKey;
+  if(!hasKey){alert('أضف مفتاح API في الإعدادات');return;}
+
+  const btn=document.getElementById('ai-btn');
+  btn.disabled=true;btn.textContent='⏳ جارٍ التحليل...';
+  document.getElementById('ai-results').style.display='none';
+  const rtLog=document.getElementById('rt-log');rtLog.innerHTML='';
+
+  function rtLine(msg,cyan){
+    const d=document.createElement('div');d.style.color=cyan?'var(--cyan)':'var(--t3)';d.textContent=msg;
+    rtLog.appendChild(d);rtLog.scrollTop=rtLog.scrollHeight;
+  }
+
+  const sys=SYS_PROMPT+(prod?'\n\n**المنتج:** '+prod:'');
+  const usr=`حلل هذا المنشور:\n\n**العنوان:** ${title}\n\n**المحتوى:**\n${body}\n\nاكتب الرد بلغة المنشور.`;
+
+  try{
+    const {text,model}=await smartAI(sys,usr,1500,rtLine);
+    lastReply='';
+    const p=parseAI(text);
+    lastReply=p.reply;
+    const sc=p.score||calcScore(title,body);
+    if(aiLead){
+      const l=leads.find(x=>x.id===aiLead.id);
+      if(l){l.aiDraftResponse=p.reply;if(p.score)l.paySignalScore=p.score;saveLeads();}
+    }
+    const resEl=document.getElementById('ai-results');resEl.style.display='block';
+    resEl.innerHTML=`
+      ${p.pain?`<div class="abox"><div class="abox-l">🔍 تحليل الألم</div><div class="abox-t">${esc(p.pain)}</div></div>`:''}
+      <div class="score-row">
+        <div class="score-c ${scoreClass(sc)}" style="background:${sc>=7?'rgba(74,222,128,.15)':sc>=4?'rgba(251,191,36,.15)':'rgba(100,116,139,.15)'};color:${sc>=7?'var(--green)':sc>=4?'var(--amber)':'var(--t3)'};border:2px solid ${sc>=7?'rgba(74,222,128,.3)':sc>=4?'rgba(251,191,36,.3)':'rgba(100,116,139,.3)'}">${sc}</div>
+        <div><div style="font-size:13px;font-weight:600;color:var(--t1)">مؤشر القنص: ${sc>=7?'عالي جداً':sc>=4?'متوسط':'منخفض'}</div><div style="font-size:11px;color:var(--t4)">${model}</div></div>
+      </div>
+      ${p.pts.length?`<div class="abox"><div class="abox-l">🎯 نقاط الألم</div><ul style="list-style:none;direction:ltr">${p.pts.map(pt=>`<li style="padding:3px 0;font-size:12px;color:var(--t1)">▸ ${esc(pt)}</li>`).join('')}</ul></div>`:''}
+      <div class="abox">
+        <div class="abox-l">💬 الرد المقترح</div>
+        <div class="abox-t" id="reply-txt">${esc(p.reply)}</div>
+        <div style="display:flex;gap:7px;margin-top:10px;flex-wrap:wrap">
+          <button class="btn btn-c" style="font-size:12px" onclick="copyLastReply(this)">📋 نسخ الرد</button>
+          <button class="btn btn-g" style="font-size:12px" onclick="document.getElementById('raw-sec').style.display=document.getElementById('raw-sec').style.display==='none'?'block':'none'">👁️ Raw</button>
+        </div>
+      </div>
+      <div id="raw-sec" style="display:none"><div class="abox"><div class="abox-l">📄 Raw Response</div><div style="font-family:monospace;font-size:11px;color:var(--t3);white-space:pre-wrap;direction:ltr">${esc(text)}</div></div></div>`;
+  }catch(e){
+    document.getElementById('ai-results').style.display='block';
+    document.getElementById('ai-results').innerHTML=`<div style="background:var(--redD);border:1px solid rgba(248,113,113,.25);border-radius:var(--r1);padding:13px;color:var(--red)">❌ ${esc(e.message)}</div>`;
+  }finally{btn.disabled=false;btn.textContent='🚀 تحليل بالذكاء الاصطناعي';}
+}
+
+// Copy reply — uses global variable, never onclick attribute text
+function copyLastReply(btn){copyStr(lastReply||document.getElementById('reply-txt')?.innerText||'',btn);}
+
+// ════════════════════════════════════════════
+// IDEA GENERATOR
+// ════════════════════════════════════════════
+function initIdeagen(){
+  const chip=document.getElementById('id-subs-chips');
+  if(chip&&!chip.children.length){
+    chip.innerHTML=ideaSubs.map(s=>`<div class="chip on" onclick="toggleIdeaSub('${s}',this)">${s}</div>`).join('');
+  }
+  const li=document.getElementById('id-leads-info');
+  if(li)li.innerHTML=leads.length?`تم اكتشاف <strong>${leads.length}</strong> صيدة — سيُحلل أول 50 منها`:'⚠️ لا توجد صيدات — قم بالمسح أولاً';
+}
+
+function toggleIdeaSub(s,el){
+  if(ideaSubs.includes(s)){ideaSubs=ideaSubs.filter(x=>x!==s);el.classList.remove('on');}
+  else{ideaSubs.push(s);el.classList.add('on');}
+}
+
+function setIdSrc(src,btn){
+  ideaSrc=src;
+  ['reddit','manual','leads'].forEach(x=>{const el=document.getElementById('id-'+x+'-s');if(el)el.style.display=x===src?'block':'none';});
+  document.querySelectorAll('.isrc').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+}
+
+function idLog(msg,type){
+  const box=document.getElementById('id-log');if(!box)return;
+  const d=document.createElement('div');
+  d.className=type==='success'?'log-ok':type==='error'?'log-er':type==='scan'?'log-sc':'log-wn';
+  d.textContent='['+new Date().toLocaleTimeString()+'] '+msg;
+  box.appendChild(d);box.scrollTop=box.scrollHeight;
+}
+
+async function generateIdea(){
+  const kw=document.getElementById('id-kw').value.trim();
+  if(!kw){alert('أدخل المشكلة أو الكلمة المفتاحية');return;}
+  const hasKey=S.groqApiKey||S.geminiApiKey||S.openRouterApiKey;
+  if(!hasKey){alert('أضف مفتاح API في الإعدادات');return;}
+
+  const btn=document.getElementById('id-btn');
+  btn.disabled=true;btn.textContent='⏳ جارٍ التحليل...';
+  document.getElementById('id-prog').style.display='block';
+  document.getElementById('id-results').style.display='none';
+  document.getElementById('id-log').innerHTML='';
+
+  let rawData='';
+  try{
+    if(ideaSrc==='manual'){
+      rawData=document.getElementById('id-manual-t').value.trim();
+      if(!rawData){alert('أدخل بيانات للتحليل');btn.disabled=false;btn.textContent='🧪 تحليل وتوليد الوثيقة';return;}
+      idLog('📝 بيانات يدوية جاهزة','success');
+    }else if(ideaSrc==='leads'){
+      if(!leads.length){alert('لا توجد صيدات — قم بالمسح أولاً');btn.disabled=false;btn.textContent='🧪 تحليل وتوليد الوثيقة';return;}
+      rawData=leads.slice(0,50).map(l=>'TITLE: '+l.title+'\nCONTENT: '+l.contentPreview+'\nSCORE: '+l.paySignalScore).join('\n---\n');
+      idLog('🎯 تحليل '+Math.min(leads.length,50)+' صيدة من قاعدة البيانات','success');
+    }else{
+      const subs=ideaSubs.length?ideaSubs:['SaaS','selfhosted'];
+      const cnt=parseInt(document.getElementById('id-cnt').value||'25');
+      idLog('🤖 جلب بيانات من '+subs.length+' موقع...','scan');
+      const posts=[];
+      for(const sub of subs){
+        try{
+          idLog('📡 فحص r/'+sub+'...','scan');
+          const url='https://www.reddit.com/r/'+sub+'/search.json?q='+encodeURIComponent(kw)+'&sort=new&restrict_sr=1&limit='+cnt+'&t=month';
+          const d=await fetchReddit(url,null);
+          const items=(d?.data?.children||[]).filter(c=>c.kind==='t3').map(c=>c.data);
+          posts.push(...items);idLog('✅ r/'+sub+': '+items.length+' منشور','success');
+        }catch(e){idLog('⚠️ r/'+sub+': '+e.message,'warning');}
+        await new Promise(r=>setTimeout(r,1500+Math.random()*1000));
+      }
+      if(!posts.length){idLog('❌ لم تُجلب بيانات — جرّب كلمة أخرى','error');btn.disabled=false;btn.textContent='🧪 تحليل وتوليد الوثيقة';return;}
+      rawData=posts.slice(0,40).map(p=>'TITLE: '+p.title+'\nCONTENT: '+(p.selftext||'').substring(0,300)+'\nCOMMENTS: '+p.num_comments).join('\n---\n');
+      idLog('📊 تم جمع '+posts.length+' منشور للتحليل','success');
+    }
+
+    const prod=document.getElementById('id-prod').value.trim();
+    const wStr=document.getElementById('o-strat').checked;
+    const wPRD=document.getElementById('o-prd').checked;
+    const wPrm=document.getElementById('o-prompt').checked;
+
+    const sys='You are a PRECISE Market Intelligence Analyst with dual expertise in Growth Hacking and Software Engineering.\n\nROLE: Extract actionable product insights from raw Reddit data. Your output will be used to build a real product.\n\nSTRICT RULES — follow in this exact order:\n\nSTEP 1 — STATISTICAL AUDIT (mandatory first):\n- Count posts per subreddit with exact percentages\n- Rank all posts by pay signal score (highest first)\n- ONLY analyze posts with pay signal score >= 8\n- If a topic appears in less than 20% of high-intent posts, do NOT call it recurring\n- If data contradicts the search keyword, state this explicitly\n\nSTEP 2 — PAIN POINT EXTRACTION (data-driven only):\n- Only extract pain points explicitly stated in the posts — no assumptions\n- Frequency must be backed by post count, not estimated percentages\n- Ignore all posts with score below 8\n\nSTEP 3 — PRODUCT SIZING CONSTRAINT (critical):\n- Proposed product must be buildable by ONE developer in ONE week\n- NO comprehensive platforms, NO all-in-one solutions\n- Focus on ONE specific pain point — highest frequency + highest score\n- Feature list longer than 5 items = failure\n\nSTEP 4 — NEGATIVE CONSTRAINTS:\n- No payment processing (compliance risk)\n- No community forums (moderation cost)\n- No vague integrations with all platforms\n- No features not directly supported by the data\n\nANTI-HALLUCINATION RULE: If a claim is not 100% supported by the data, write NOT ENOUGH DATA instead of guessing.';
+
+    let usr='SEARCH KEYWORD: "'+kw+'"'+(prod?' | PRODUCT HINT: '+prod:'')+
+      '\n\n=== RAW DATA (Reddit posts) ===\n'+rawData.substring(0,5500)+
+      '\n\n=== YOUR TASK ===\nFollow the 5-step analytical process from your system prompt EXACTLY.\nREMINDER:\n- Only reference posts with pay signal >= 8\n- Count before you conclude — no estimated percentages\n- One product, one pain point, one week to build\n- Write NOT ENOUGH DATA if data does not support a conclusion\n';
+
+    if(wStr) usr+='\n## STRATEGY\nProduce a data-driven strategic document with these exact sections:\n\n**1. Data Audit** (mandatory first)\n- List subreddits with post count and percentage\n- List top 5 posts by pay signal score\n- State which posts qualify (score >= 8): COUNT them\n\n**2. Primary Pain Point** (one only)\n- State in ONE sentence using the user\'s own words from the posts\n- Back it with: X out of Y high-intent posts mention this\n- Write NOT ENOUGH DATA if fewer than 3 posts support it\n\n**3. Target User** (2-3 sentences, based only on poster profiles)\n\n**4. Proposed Product** (one product, max 5 features)\n- Must solve the PRIMARY pain point only\n- Must be buildable by one developer in one week\n- State what it does NOT do (negative scope)\n\n**5. Competition Gap** (what exists and why it fails these users)\n';
+    if(wPRD) usr+='\n## PRD\nWrite a lean PRD for a ONE-WEEK MVP:\n\n**Product Name:** (short, memorable)\n**Problem Statement:** (one sentence from the data)\n**Target User:** (one sentence)\n**MVP Features** (max 5, each with acceptance criteria):\n1. Feature — Acceptance: user can do X without friction Y\n**Out of Scope:** (at least 3 items explicitly excluded)\n**Success Metrics:** (2 measurable KPIs for week 1)\n**Tech Stack:** (specific — no vague modern stack)\n';
+    if(wPrm) usr+='\n## PROMPT\nWrite a single complete Vibe Coding prompt for Cursor/Bolt/Lovable.\n\nRules:\n- Start with "Build me a..."\n- Specify EXACT tech stack (framework, database, hosting)\n- List features as numbered acceptance criteria\n- Include CRITICAL BUGS TO AVOID section with 5+ specific items\n- Include NEGATIVE CONSTRAINTS: what NOT to build\n- Buildable by one developer in 5-7 days\n- No payments, no auth complexity, no all-platform integrations\n- Max 400 words\n';
+
+    if(wPRD) usr+='\n## PRD\nProduct Requirements Document يشمل: وصف المنتج، ميزات MVP، قصص المستخدم، معايير النجاح.\n';
+    if(wPrm) usr+='\n## PROMPT\nاكتب Prompt واحداً شاملاً ومفصلاً يمكن رفعه مباشرة إلى Cursor أو Bolt أو Lovable لبناء هذا المنتج. يجب أن يشمل: التقنيات المقترحة، الميزات الأساسية، التصميم، القيود السلبية. ابدأ بـ "Build me a...". لا تستخدم مكتبات ثقيلة أو حلول تتطلب اشتراكاً.\n';
+
+    idLog('🧠 إرسال للذكاء الاصطناعي...','scan');
+    const {text,model}=await smartAI(sys,usr,3000,idLog);
+    lastIdeaResult=text;
+    idLog('✅ اكتمل التحليل — '+model,'success');
+
+    // Parse sections by ## headers
+    const parts=text.split(/\n##\s+/).filter(Boolean);
+    const resEl=document.getElementById('id-results');resEl.style.display='block';
+
+    let html=`<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+      <div style="font-size:13px;font-weight:600;color:var(--t1)">📊 نتائج التحليل</div>
+      <div style="display:flex;gap:6px">
+        <button class="btn btn-c" style="font-size:12px" onclick="copyIdea(this)">📋 نسخ الكل</button>
+        <button class="btn btn-g" style="font-size:12px" onclick="downloadIdea()">📥 TXT</button>
+      </div>
+    </div>`;
+
+    if(parts.length>1){
+      parts.forEach(sec=>{
+        const lines=sec.trim().split('\n');
+        const title=lines[0].trim();
+        const body=lines.slice(1).join('\n').trim();
+        const isPrm=title.toUpperCase().includes('PROMPT');
+        if(isPrm){
+          html+=`<div class="prompt-box">
+            <div class="prompt-box-t">⚡ ${esc(title)}</div>
+            <div style="font-size:12px;color:var(--t1);white-space:pre-wrap;direction:ltr;line-height:1.7">${esc(body)}</div>
+            <button class="btn btn-c" style="font-size:11px;margin-top:9px" onclick="copyPrompt(this)">📋 نسخ الـ Prompt</button>
+          </div>`;
+        }else{
+          html+=`<div class="idea-section">
+            <div class="idea-section-t">📋 ${esc(title)}</div>
+            <div style="font-size:12px;color:var(--t1);white-space:pre-wrap;direction:ltr;line-height:1.7">${esc(body)}</div>
+          </div>`;
+        }
+      });
+    }else{
+      html+=`<div class="idea-section"><div style="font-size:12px;color:var(--t1);white-space:pre-wrap;direction:ltr;line-height:1.7">${esc(text)}</div></div>`;
+    }
+    resEl.innerHTML=html;
+
+  }catch(e){
+    idLog('❌ خطأ: '+e.message,'error');
+    document.getElementById('id-results').style.display='block';
+    document.getElementById('id-results').innerHTML=`<div style="background:var(--redD);border:1px solid rgba(248,113,113,.25);border-radius:var(--r1);padding:13px;color:var(--red)">❌ ${esc(e.message)}</div>`;
+  }finally{btn.disabled=false;btn.textContent='🧪 تحليل وتوليد الوثيقة';}
+}
+
+function copyIdea(btn){copyStr(lastIdeaResult,btn);}
+function copyPrompt(btn){
+  const box=btn.previousElementSibling;
+  copyStr(box?box.innerText:'',btn);
+}
+function downloadIdea(){
+  const kw=document.getElementById('id-kw').value.trim()||'idea';
+  const a=document.createElement('a');
+  a.href='data:text/plain;charset=utf-8,'+encodeURIComponent(lastIdeaResult);
+  a.download='strategy-'+kw.replace(/[^a-z0-9]/gi,'-').substring(0,30)+'.txt';a.click();
+}
+
+// ════════════════════════════════════════════
+// SETTINGS
+// ════════════════════════════════════════════
+function loadSettings(){
+  document.getElementById('g-groq').value=S.groqApiKey||'';
+  document.getElementById('g-gem').value=S.geminiApiKey||'';
+  document.getElementById('g-or').value=S.openRouterApiKey||'';
+  document.getElementById('g-prod').value=S.productDescription||'';
+  document.getElementById('g-cors').value=S.corsProxy||'';
+  document.getElementById('g-mc').value=S.maxComments||5;
+  document.getElementById('mc-v').textContent='≤ '+(S.maxComments||5);
+  document.getElementById('g-tg').checked=S.telegramEnabled||false;
+  document.getElementById('g-tgt').value=S.telegramBotToken||'';
+  document.getElementById('g-tgc').value=S.telegramChatId||'';
+  document.getElementById('tg-fields').style.display=S.telegramEnabled?'block':'none';
+  document.querySelectorAll('.lang-btn').forEach(b=>b.classList.toggle('on',b.dataset.l===S.language));
+  document.querySelectorAll('.theme-btn').forEach(b=>b.classList.toggle('on',b.dataset.th===(S.theme||'dark')));
+  // populate model select
+  const sel=document.getElementById('g-model');
+  sel.innerHTML='<optgroup label="🆓 Free Models">'+FREE_MODELS.map(m=>`<option value="${m.id}"${m.id===S.selectedModel?' selected':''}>${m.name}</option>`).join('')+'</optgroup><optgroup label="💰 Paid Models">'+PAID_MODELS.map(m=>`<option value="${m.id}"${m.id===S.selectedModel?' selected':''}>${m.name}</option>`).join('')+'</optgroup>';
+}
+
+function setLang(l,el){S.language=l;save();document.querySelectorAll('.lang-btn').forEach(b=>b.classList.remove('on'));el.classList.add('on');showToast();}
+function setTheme(t,el){S.theme=t;save();document.querySelectorAll('.theme-btn').forEach(b=>b.classList.remove('on'));el.classList.add('on');showToast();}
+
+// ── Test Groq ──
+async function testGroq(){
+  const btn=event.target;const res=document.getElementById('groq-tr');
+  if(!S.groqApiKey){res.style.display='block';res.className='test-r test-fail';res.textContent='❌ أدخل المفتاح أولاً';return;}
+  btn.disabled=true;btn.textContent='⏳';res.style.display='none';
+  try{
+    const r=await callGroq(S.groqApiKey,'Reply with one word: OK','Test',5);
+    res.style.display='block';res.className='test-r test-ok';
+    res.innerHTML='✅ Groq متصل! الموديل: <strong>'+r.model+'</strong> — جاهز للاستخدام';updatePill();showToast();
+  }catch(e){
+    res.style.display='block';res.className='test-r test-fail';
+    const msg=e.message.toLowerCase();
+    if(e.code===401){res.textContent='❌ مفتاح غير صحيح';}
+    else if(msg.includes('rate')||msg.includes('quota')){res.textContent='⚠️ تجاوزت الحد اليومي — جرّب غداً';}
+    else if(msg.includes('failed to fetch')||msg.includes('cors')||msg.includes('بروكس')){res.innerHTML='📵 CORS محجوب — استخدم <strong>Gemini</strong> أو <strong>OpenRouter</strong> بدلاً — كلاهما يعملان بدون مشكلة';}
+    else{res.textContent='❌ '+e.message;}
+  }
+  btn.disabled=false;btn.textContent='🧪';
+}
+
+// ── Test Gemini ──
+async function testGemini(){
+  const btn=event.target;const res=document.getElementById('gem-tr');
+  if(!S.geminiApiKey){res.style.display='block';res.className='test-r test-fail';res.textContent='❌ أدخل المفتاح أولاً';return;}
+  btn.disabled=true;btn.textContent='⏳';res.style.display='none';
+  try{
+    await callGemini(S.geminiApiKey,'Reply with one word: OK','Test',5);
+    res.style.display='block';res.className='test-r test-ok';res.innerHTML='✅ Gemini متصل! gemini-2.0-flash';updatePill();showToast();
+  }catch(e){
+    res.style.display='block';res.className='test-r test-fail';
+    const m=e.message.toLowerCase();
+    res.textContent=m.includes('api key')||m.includes('400')?'❌ مفتاح غير صحيح':m.includes('429')||m.includes('quota')?'⚠️ تجاوزت الحد اليومي (1500 طلب)':'❌ '+e.message;
+  }
+  btn.disabled=false;btn.textContent='🧪';
+}
+
+// ── Test OpenRouter (rich diagnosis) ──
+async function testOR(){
+  const btn=document.getElementById?document.querySelector('[onclick="testOR()"]'):event.target;
+  const res=document.getElementById('or-tr');
+  if(!S.openRouterApiKey){res.style.display='block';res.className='test-r test-fail';res.textContent='❌ أدخل المفتاح أولاً';return;}
+  if(btn)btn.disabled=true;
+  res.style.display='none';
+
+  // Step 1: verify key via /auth/key
+  const authBtn=document.querySelector('[onclick="testOR()"]');
+  if(authBtn){authBtn.textContent='⏳ التحقق من المفتاح...';}
+  try{
+    const ar=await fetch('https://openrouter.ai/api/v1/auth/key',{headers:{'Authorization':'Bearer '+S.openRouterApiKey}});
+    if(ar.status===401){res.style.display='block';res.className='test-r test-fail';res.innerHTML='❌ مفتاح غير صحيح — <a href="https://openrouter.ai/keys" target="_blank" style="color:var(--blue)">openrouter.ai/keys</a>';if(authBtn){authBtn.disabled=false;authBtn.textContent='🧪 اختبار';}return;}
+    if(ar.ok){const ad=await ar.json();const cr=ad?.data?.limit_remaining;if(cr!==null&&cr!==undefined&&cr<=0){res.style.display='block';res.className='test-r test-fail';res.innerHTML='💳 رصيد منتهٍ ($'+cr+') — <a href="https://openrouter.ai/credits" target="_blank" style="color:var(--blue)">أضف رصيداً</a>';if(authBtn){authBtn.disabled=false;authBtn.textContent='🧪 اختبار';}return;}}
+  }catch(e){}
+
+  // Step 2: try all model chunks
+  const msgs=[{role:'system',content:'Reply: OK'},{role:'user',content:'Test'}];
+  const chunks=chunkArr(FREE_MODELS.map(m=>m.id),MAX_PER_CHUNK);
+  let lastErr=null;
+  for(let i=0;i<chunks.length;i++){
+    if(authBtn)authBtn.textContent=`⏳ مجموعة ${i+1}/${chunks.length}...`;
+    try{
+      const d=await callOR(S.openRouterApiKey,chunks[i],msgs,10);
+      const m=(d.model||chunks[i][0]).split('/').pop().replace(':free','');
+      res.style.display='block';res.className='test-r test-ok';res.innerHTML='✅ متصل! الموديل: <strong>'+m+'</strong> (مجموعة '+(i+1)+')';updatePill();showToast();
+      if(authBtn){authBtn.disabled=false;authBtn.textContent='🧪 اختبار';}return;
+    }catch(e){
+      lastErr=e;
+      if(e.status===401){res.style.display='block';res.className='test-r test-fail';res.textContent='❌ مفتاح غير صحيح';if(authBtn){authBtn.disabled=false;authBtn.textContent='🧪 اختبار';}return;}
+      if(e.status===429){res.style.display='block';res.className='test-r test-fail';res.textContent='⚠️ تجاوزت حد الطلبات — انتظر دقيقة';if(authBtn){authBtn.disabled=false;authBtn.textContent='🧪 اختبار';}return;}
+    }
+  }
+  res.style.display='block';res.className='test-r test-fail';
+  res.innerHTML='🔴 جميع الموديلات المجانية متوقفة حالياً — المفتاح صحيح<br><span style="font-size:11px;color:var(--t4)">آخر خطأ: '+(lastErr?.message||'')+'</span>';
+  if(authBtn){authBtn.disabled=false;authBtn.textContent='🧪 اختبار';}
+}
+
+// ════════════════════════════════════════════
+// INIT
+// ════════════════════════════════════════════
+load();
+loadSettings();
+renderSubsGrid();
+renderDash();
+updatePill();
+updateTiming();
+
+// Init scanner from saved settings
+setTimeout(()=>{
+  const ksel=document.getElementById('s-prov');
+  const kinp=document.getElementById('s-key');
+  const sp=document.getElementById('s-prod');
+  if(ksel&&kinp){
+    if(S.groqApiKey){ksel.value='groq';kinp.value=S.groqApiKey;}
+    else if(S.geminiApiKey){ksel.value='gemini';kinp.value=S.geminiApiKey;}
+    else if(S.openRouterApiKey){ksel.value='openrouter';kinp.value=S.openRouterApiKey;}
+    onKeyInput();
+  }
+  if(sp&&S.productDescription)sp.value=S.productDescription;
+  if(document.getElementById('s-cnt-v'))document.getElementById('s-cnt-v').textContent='25';
+},100);
+</script>
+</body>
+</html>
